@@ -22,7 +22,7 @@ export default function createApp(): Application {
     app.use('/api/auth', authRouter);
     app.use('/api/organizations', organizationRouter);
     app.use('/api/org', pRouter);
-    app.use('/o/oauth2', oAuthRouter);
+    app.use('/o/oauth2/v1', oAuthRouter);
     app.use(notFound);
     app.use(errorHandler);
 
