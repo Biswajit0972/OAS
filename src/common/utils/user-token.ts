@@ -1,10 +1,10 @@
-import JWT from "jsonwebtoken";
+import type {JWTPayload} from "jose";
 
-export interface JWTClaims {
+export interface JWTClaims extends JWTPayload{
     iss: string;
     sub: string;
     email: string;
-    email_verified: string;
+    email_verified: boolean;
     exp: number;
     family_name?: string;
     given_name: string;
