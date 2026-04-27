@@ -5,6 +5,7 @@ declare global {
         interface Request {
             user?: string;
             orgId: Types.ObjectId;
+            pId: string;
         }
     }
 }

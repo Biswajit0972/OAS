@@ -44,7 +44,7 @@ export default class ProjectController {
             projectName,
             description,
             organization: organization._id,
-            clientId: hashedClientId,
+            clientId: rawClientId,
             clientSecret: hashedClientSecret,
             domain,
             redirectUrl,

@@ -1,27 +1,29 @@
-import { Schema, model, type Document, type Types } from "mongoose";
+import {Schema, model, type Document, type Types} from "mongoose";
 
 export interface IConnection extends Document {
-  userId: Types.ObjectId;
-  clientId: string;
+    userId: Types.ObjectId;
+    projectId: Types.ObjectId;
 }
 
 const connectionSchema = new Schema<IConnection>(
-  {
-    userId: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
+    {
+        userId: {
+            type: Schema.Types.ObjectId,
+            ref: "User",
+            required: true,
+        },
+        projectId: {
+            type: Schema.Types.ObjectId,
+            required: true,
+            ref: "Project",
+        },
     },
-    clientId: {
-      type: String,
-      required: true,
-      trim: true,
-      ref: "Project",
-    },
-  },
-  {
-    timestamps: true,
-  }
+    {
+        timestamps: true,
+    }
 );
 
-export const Connection =  model<IConnection>("Connection", connectionSchema);
+
+connectionSchema.index({ userId: 1, projectId: 1 }, { unique: true });
+
+export const Connection = model<IConnection>("Connection", connectionSchema);
