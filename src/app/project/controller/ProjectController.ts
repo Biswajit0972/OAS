@@ -25,20 +25,18 @@ export default class ProjectController {
             throw ApiError.NotFound("User not found");
         }
 
-        if (!user.salt) {
-            throw ApiError.Internal("User salt is missing");
-        }
-
         const organization = await Organization.findOne({_id: orgId, owner: userId});
 
         if (!organization) {
             throw ApiError.NotFound("Organization not found");
         }
 
+        const projectSalt = await bcrypt.genSalt(12);
+
         const {rawCredential: rawClientId, hashedCredential: hashedClientId} =
-            await ProjectController.generateUniqueCredential("client", "clientId", user.salt);
+            await ProjectController.generateUniqueCredential("client", "clientId", projectSalt);
         const {rawCredential: rawClientSecret, hashedCredential: hashedClientSecret} =
-            await ProjectController.generateUniqueCredential("secret", "clientSecret", user.salt);
+            await ProjectController.generateUniqueCredential("secret", "clientSecret", projectSalt);
 
         const project = await Project.create({
             projectName,
@@ -48,6 +46,7 @@ export default class ProjectController {
             clientSecret: hashedClientSecret,
             domain,
             redirectUrl,
+            salt: projectSalt
         });
 
         return res.status(201).json(
@@ -77,11 +76,11 @@ export default class ProjectController {
     private static async generateUniqueCredential(
         prefix: "client" | "secret",
         field: "clientId" | "clientSecret",
-        ownerSalt: string
+        projectSalt: string
     ) {
         for (let attempt = 0; attempt < 5; attempt += 1) {
             const rawCredential = ProjectController.generateCredential(prefix);
-            const hashedCredential = await bcrypt.hash(rawCredential, ownerSalt);
+            const hashedCredential = await bcrypt.hash(rawCredential, projectSalt);
             const existingProject = await Project.exists({[field]: hashedCredential});
 
             if (!existingProject) {
