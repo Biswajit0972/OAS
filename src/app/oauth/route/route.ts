@@ -11,7 +11,7 @@ oAuthRouter.get('/auth', validateClient(), validateUser.validateMyUser.bind(vali
 oAuthRouter.get('/auth/decision', validateClient(), validateUser.validateMyUser.bind(validateUser), OAuth.handleConsentDecision);
 
 // token Endpoint
-oAuthRouter.get('/token', validateClient(), validateUser.validateMyUserViaRefreshToken.bind(validateUser), validateSecret(), OAuth.regenerateToken);
+oAuthRouter.get('/token', validateClient(),validateSecret(), validateUser.validateMyUserViaRefreshToken.bind(validateUser), OAuth.regenerateToken);
 // user_info
-oAuthRouter.get('/userinfo', validateClient(), validateUser.validateMyUser.bind(validateUser), validateSecret(), OAuth.userInfo)
+oAuthRouter.get('/userinfo', validateClient(), validateSecret(), validateUser.validateMyUser.bind(validateUser), OAuth.userInfo)
 export default oAuthRouter;
