@@ -26,3 +26,7 @@ export type OrganizationInput = z.infer<typeof organizationSchema>;
 
 export type RegisterInput = z.infer<typeof registerSchema>
 export type LoginInput = z.infer<typeof LoginSchema>
+
+export const OAuthSchema = z.object({
+  client_secret: z.string().trim().min(8).max(50),
+})

@@ -344,7 +344,6 @@
 
         if (nextUrl) {
             const ancor = document.querySelector(".link");
-            const decodedUri = decodeURI(nextUrl);
             ancor.href =  `/api/auth/signup?next=${encodeURIComponent(nextUrl)}`;
             console.log('encoded: ' + ancor.href)
 
@@ -373,7 +372,7 @@
             submitBtn.innerHTML = '<span class="spinner"></span>Signing in...';
 
             try {
-                const response = await fetch("http://localhost:3000/api/auth/o/login", {
+                const response = await fetch("/api/auth/o/login", {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"
@@ -394,7 +393,7 @@
                 showMessage("success", data?.message || "Signed in successfully.");
 
                 if (nextUrl) {
-                    window.location.href = `http://localhost:3000${nextUrl}`;
+                    window.location.href = new URL(nextUrl, window.location.origin).toString();
                     // console.log(nextUrl)
 
                     return;
@@ -407,9 +406,9 @@
                     return;
                 }
 
-                // setTimeout(() => {
-                //     window.location.href = "/api/auth/certs";
-                // }, 700);
+                setTimeout(() => {
+                    window.location.href = "/dashboard";
+                }, 700);
             } catch (error) {
                 showMessage("error", error.message || "Something went wrong");
             } finally {

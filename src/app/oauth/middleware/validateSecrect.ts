@@ -17,10 +17,12 @@ export default function validateSecret() {
 
         // const hashedSecret = await bcrypt.hash(req.query.clientSecret as string, project.salt);
 
-        const isValid = await bcrypt.compare(req.query.clientSecret as string, project.clientSecret);
+        const isValid = await bcrypt.compare(req.query.client_secret as string, project.clientSecret);
+
         if (!isValid) {
             throw ApiError.Unauthorized("client not valid");
         }
-        next()
+
+        next();
     }
 }

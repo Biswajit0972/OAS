@@ -3,6 +3,9 @@ import validateClient from "../middleware/validate.js";
 import ValidateUser from "../../project/middleware/validateUser.js";
 import OAuth from "../controller/OAuth.js";
 import validateSecret from "../middleware/validateSecrect.js";
+import validateUserShortCode from "../middleware/validateUserShortCode.js";
+import validate from "../../utils/validate.js";
+import {OAuthSchema} from "../../auth/types/types.js";
 
 const oAuthRouter = Router();
 const validateUser = new ValidateUser();
@@ -11,7 +14,8 @@ oAuthRouter.get('/auth', validateClient(), validateUser.validateMyUser.bind(vali
 oAuthRouter.get('/auth/decision', validateClient(), validateUser.validateMyUser.bind(validateUser), OAuth.handleConsentDecision);
 
 // token Endpoint
-oAuthRouter.get('/token', validateClient(),validateSecret(), validateUser.validateMyUserViaRefreshToken.bind(validateUser), OAuth.regenerateToken);
+oAuthRouter.post('/token', validateClient(), validateSecret(), validateUserShortCode(), OAuth.generateToken);
 // user_info
-oAuthRouter.get('/userinfo', validateClient(), validateSecret(), validateUser.validateMyUser.bind(validateUser), OAuth.userInfo)
+oAuthRouter.get('/user_info', validateClient(), validateUser.validateUser.bind(validateUser), OAuth.userInfo);
+
 export default oAuthRouter;

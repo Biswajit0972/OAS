@@ -1,6 +1,5 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import crypto from "node:crypto";
 import type {Request, Response} from "express";
 
 import ApiError from "../../../common/utils/ApiError.js";
@@ -95,10 +94,7 @@ export default class OAuth {
             throw ApiError.BadRequest("Unknown user");
         }
 
-        const authToken = crypto.randomBytes(16).toString("hex");
-        const tokenLife = new Date(Date.now() + 60 * 1000);
-        user.verificationToken = authToken;
-        user.verificationTokenExpiry = tokenLife;
+        user.verificationTokenExpiry = new Date(Date.now() + 60 * 1000);
 
         await user.save({validateBeforeSave: false});
 
@@ -112,11 +108,12 @@ export default class OAuth {
             await Connection.create({userId: user._id, projectId: new Types.ObjectId(req.pId!)});
         }
 
-        const uri = `${redirect_uri}?code=${authToken}`
+        const uri = `${redirect_uri}?code=${userId}`
         return res.status(302).redirect(uri)
     }
 
-    static async regenerateToken(req: Request, res: Response) {
+    static async generateToken(req: Request, res: Response) {
+
         const userId = req.user;
         const user = await User.findById(userId!);
 
@@ -134,6 +131,7 @@ export default class OAuth {
             sub: String(user._id)
         }
         const accessToken = await generateAccessToken(claims);
+
         const refreshToken = await generateRefreshToken({id: String(user._id), email: user.email});
 
         return res.status(200).json(ApiResponse.OK("Token regenerated successfully.", {
@@ -144,16 +142,10 @@ export default class OAuth {
 
     static async userInfo(req: Request, res: Response) {
         const userId = req.user;
-        const {client_id} = req.query as unknown as AuthorizationDecisionPayload;
-        const [user, project] = await Promise.all([
-                User.findById(userId!).select("firstName lastName email isVerified role"),
-                Project.findOne({client_id}).select("projectName description domain redirectUrl"),
-            ]
-        );
+        const projectId = req.pId;
+        // const isUserRelatedWithProject = await Connection.findOne({userId: userId!, projectId});
 
-        if (!user || !project) {
-            throw ApiError.BadRequest("Unknown project and user");
-        }
+        const user = await User.findById(userId).select("firstName lastName role isVerified email");
 
         return res.status(200).json(ApiResponse.OK("user information fetched!", user));
     }

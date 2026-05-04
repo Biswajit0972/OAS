@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Auth Service Dashboard</title>
+    <style>
+        :root {
+            --bg: #f6f8fb;
+            --panel: #ffffff;
+            --ink: #142033;
+            --muted: #667085;
+            --line: #d9e0ea;
+            --primary: #0f766e;
+            --primary-dark: #115e59;
+            --accent: #2563eb;
+            --danger: #dc2626;
+            --success: #15803d;
+            --warning: #b45309;
+            --code: #101828;
+            --shadow: 0 18px 48px rgba(20, 32, 51, 0.10);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font: inherit;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .shell {
+            width: min(1240px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 24px 0 40px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 0 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            font-weight: 800;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 1.28rem;
+            letter-spacing: 0;
+        }
+
+        .brand p {
+            margin: 3px 0 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-pill {
+            min-height: 38px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: white;
+            color: var(--muted);
+            font-size: 0.9rem;
+            max-width: 320px;
+        }
+
+        .user-pill span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .button {
+            min-height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            padding: 0 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .button.primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .button.primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .button.secondary {
+            background: white;
+            border-color: var(--line);
+            color: var(--ink);
+        }
+
+        .button.secondary:hover {
+            border-color: #aab6c7;
+        }
+
+        .button:disabled {
+            opacity: 0.66;
+            cursor: not-allowed;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(310px, 0.9fr) minmax(0, 1.45fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        .panel {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+            box-shadow: var(--shadow);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: start;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 20px 20px 0;
+        }
+
+        .panel-title h2 {
+            margin: 0;
+            font-size: 1.12rem;
+            letter-spacing: 0;
+        }
+
+        .panel-title p {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .panel-body {
+            padding: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 14px;
+        }
+
+        .field {
+            display: grid;
+            gap: 7px;
+        }
+
+        label {
+            color: #344054;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .input,
+        .textarea,
+        .select {
+            width: 100%;
+            border: 1px solid #cfd7e4;
+            border-radius: 8px;
+            background: white;
+            color: var(--ink);
+            outline: none;
+            padding: 12px 13px;
+        }
+
+        .textarea {
+            min-height: 92px;
+            resize: vertical;
+        }
+
+        .input:focus,
+        .textarea:focus,
+        .select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.13);
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 0.84rem;
+            line-height: 1.45;
+        }
+
+        .status {
+            display: none;
+            margin-top: 14px;
+            padding: 11px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            line-height: 1.45;
+        }
+
+        .status.show {
+            display: block;
+        }
+
+        .status.error {
+            border: 1px solid rgba(220, 38, 38, 0.24);
+            background: rgba(220, 38, 38, 0.08);
+            color: #991b1b;
+        }
+
+        .status.success {
+            border: 1px solid rgba(21, 128, 61, 0.24);
+            background: rgba(21, 128, 61, 0.08);
+            color: #166534;
+        }
+
+        .status.info {
+            border: 1px solid rgba(37, 99, 235, 0.22);
+            background: rgba(37, 99, 235, 0.08);
+            color: #1d4ed8;
+        }
+
+        .org-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .org-item {
+            width: 100%;
+            display: grid;
+            gap: 4px;
+            text-align: left;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: white;
+            padding: 13px;
+            cursor: pointer;
+        }
+
+        .org-item:hover,
+        .org-item.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.10);
+        }
+
+        .org-name {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-weight: 800;
+        }
+
+        .org-slug {
+            color: var(--muted);
+            font-size: 0.86rem;
+        }
+
+        .empty-state {
+            border: 1px dashed #bac5d5;
+            border-radius: 8px;
+            padding: 18px;
+            color: var(--muted);
+            background: #fbfcfe;
+            line-height: 1.55;
+        }
+
+        .workspace {
+            display: grid;
+            gap: 18px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .metric {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: white;
+            padding: 16px;
+        }
+
+        .metric span {
+            display: block;
+            color: var(--muted);
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .metric strong {
+            display: block;
+            margin-top: 8px;
+            font-size: 1.28rem;
+            overflow-wrap: anywhere;
+        }
+
+        .credentials {
+            display: none;
+            border: 1px solid rgba(21, 128, 61, 0.24);
+            border-radius: 8px;
+            background: #f0fdf4;
+            padding: 16px;
+        }
+
+        .credentials.show {
+            display: block;
+        }
+
+        .credentials h3 {
+            margin: 0;
+            color: #166534;
+            font-size: 1rem;
+        }
+
+        .credentials p {
+            margin: 7px 0 14px;
+            color: #3f6f4a;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .secret-grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .secret-row {
+            display: grid;
+            grid-template-columns: 120px minmax(0, 1fr) auto auto;
+            gap: 8px;
+            align-items: center;
+            border: 1px solid rgba(21, 128, 61, 0.20);
+            border-radius: 8px;
+            background: white;
+            padding: 10px;
+        }
+
+        .secret-label {
+            color: #166534;
+            font-size: 0.84rem;
+            font-weight: 800;
+        }
+
+        code {
+            color: var(--code);
+            font: 0.84rem/1.45 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+            overflow-wrap: anywhere;
+        }
+
+        .copy-btn {
+            min-width: 44px;
+            border: 1px solid #b7c6ba;
+            border-radius: 8px;
+            background: #f8fff9;
+            color: #166534;
+            cursor: pointer;
+            font-weight: 800;
+            padding: 8px 10px;
+        }
+
+        .project-preview {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fbfcfe;
+            padding: 16px;
+        }
+
+        .project-preview h3 {
+            margin: 0 0 10px;
+            font-size: 1rem;
+        }
+
+        .project-preview dl {
+            display: grid;
+            grid-template-columns: 120px minmax(0, 1fr);
+            gap: 9px 12px;
+            margin: 0;
+        }
+
+        .project-preview dt {
+            color: var(--muted);
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+
+        .project-preview dd {
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .loading-screen {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            color: var(--muted);
+        }
+
+        .red {
+            background-color: red;
+            font-size: 15px;
+        }
+        @media (max-width: 920px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .shell {
+                width: min(100% - 24px, 1240px);
+                padding-top: 12px;
+            }
+
+            .topbar,
+            .top-actions {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .user-pill {
+                max-width: none;
+            }
+
+            .secret-row,
+            .project-preview dl {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen">Checking your session...</div>
+
+<main class="shell" id="appShell" hidden>
+    <header class="topbar">
+        <a class="brand" href="/">
+            <span class="brand-mark" aria-hidden="true">OIDC</span>
+            <div>
+                <h1>Auth Service Dashboard</h1>
+                <p>Organizations, projects, and OAuth client credentials</p>
+            </div>
+        </a>
+        <div class="top-actions">
+            <div class="user-pill" title="Signed in user">
+                <strong>User</strong>
+                <span id="userEmail">Loading...</span>
+            </div>
+            <a class="button secondary" href="/api/auth/signin">Switch account</a>
+        </div>
+    </header>
+
+    <section class="summary-grid" aria-label="Dashboard summary">
+        <div class="metric">
+            <span>Organizations</span>
+            <strong id="organizationCount">0</strong>
+        </div>
+        <div class="metric">
+            <span>Selected organization</span>
+            <strong id="selectedOrgName">None</strong>
+        </div>
+        <div class="metric">
+            <span>Credential status</span>
+            <strong id="credentialStatus">Waiting</strong>
+        </div>
+    </section>
+
+    <section class="layout" style="margin-top: 18px;">
+        <div class="workspace">
+            <article class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <h2>Create Organization</h2>
+                        <p>Add the container that owns OAuth projects and redirect settings.</p>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <form class="form-grid" id="organizationForm">
+                        <div class="field">
+                            <label for="organizationName">Organization name</label>
+                            <input class="input" id="organizationName" name="organizationName" minlength="4"
+                                   maxlength="50" placeholder="acme platform" required/>
+                        </div>
+                        <div class="field">
+                            <label for="organizationSlug">Slug</label>
+                            <input class="input" id="organizationSlug" name="slug" pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                   placeholder="acme-platform" required/>
+                            <div class="hint">Use lowercase letters, numbers, and hyphens.</div>
+                        </div>
+                        <div class="field">
+                            <label for="organizationDescription">Description</label>
+                            <textarea class="textarea" id="organizationDescription" name="description"
+                                      placeholder="Internal apps and test clients"></textarea>
+                        </div>
+                        <button class="button primary" id="createOrgButton">Create organization</button>
+                        <div class="status" id="organizationStatus"></div>
+                    </form>
+                </div>
+            </article>
+
+            <article class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <h2>Your Organizations</h2>
+                        <p>Select an organization before creating a project.</p>
+                    </div>
+                    <button class="button secondary" id="refreshOrgsButton" type="button">Refresh</button>
+                </div>
+                <div class="panel-body">
+                    <div class="org-list" id="organizationList"></div>
+                </div>
+            </article>
+        </div>
+
+        <div class="workspace">
+            <article class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <h2>Create Project</h2>
+                        <p>Register a client application and receive its client_id and client_secret.</p>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <form class="form-grid" id="projectForm">
+                        <div class="field">
+                            <label for="organizationSelect">Organization</label>
+                            <select class="select" id="organizationSelect" required></select>
+                        </div>
+                        <div class="field">
+                            <label for="projectName">Project name</label>
+                            <input class="input" id="projectName" minlength="3" maxlength="30"
+                                   placeholder="web dashboard" required/>
+                        </div>
+                        <div class="field">
+                            <label for="projectDomain">Domain</label>
+                            <input class="input" id="projectDomain" placeholder="localhost" required/>
+                        </div>
+                        <div class="field">
+                            <label for="redirectUrl">Redirect URL</label>
+                            <input class="input" id="redirectUrl" type="url"
+                                   placeholder="http://localhost:5173/auth/callback" required/>
+                        </div>
+                        <div class="field">
+                            <label for="projectDescription">Description</label>
+                            <textarea class="textarea" id="projectDescription" maxlength="100"
+                                      placeholder="Frontend app for local auth testing"></textarea>
+                        </div>
+                        <button class="button primary" id="createProjectButton">Create project</button>
+                        <div class="status" id="projectStatus"></div>
+                    </form>
+                </div>
+            </article>
+
+            <section class="credentials" id="credentialsPanel" aria-live="polite">
+                <h3>Project credentials created</h3>
+                <p>Store the client secret now. The server only shows the raw secret in this creation response.</p>
+                <div class="secret-grid">
+                    <div class="secret-row">
+                        <span class="secret-label">client_id</span>
+                        <code id="clientIdValue"></code>
+                        <span aria-hidden="true"></span>
+                        <button class="copy-btn" type="button" data-copy-target="clientIdValue">Copy</button>
+                    </div>
+                    <div class="secret-row">
+                        <span class="secret-label">client_secret</span>
+                        <code id="clientSecretValue"></code>
+                        <button class="copy-btn" type="button" id="toggleSecretButton" aria-label="Show client secret"
+                                title="Show client secret">Show</button>
+                        <button class="copy-btn" type="button" data-copy-target="clientSecretValue">Copy</button>
+                    </div>
+                </div>
+            </section>
+
+            <article class="project-preview" id="projectPreview" hidden>
+                <h3>Latest project</h3>
+                <p class="red">Please copy your important client and secret, these are not available after refresh the page or reload </p>
+                <dl>
+                    <dt>Name</dt>
+                    <dd id="previewProjectName"></dd>
+                    <dt>Domain</dt>
+                    <dd id="previewDomain"></dd>
+                    <dt>Redirect URL</dt>
+                    <dd id="previewRedirectUrl"></dd>
+                    <dt>Organization</dt>
+                    <dd id="previewOrganization"></dd>
+                </dl>
+            </article>
+        </div>
+    </section>
+</main>
+
+<script>
+    const state = {
+        user: null,
+        organizations: [],
+        selectedOrgId: ""
+    };
+
+    const loadingScreen = document.getElementById("loadingScreen");
+    const appShell = document.getElementById("appShell");
+    const userEmail = document.getElementById("userEmail");
+    const organizationCount = document.getElementById("organizationCount");
+    const selectedOrgName = document.getElementById("selectedOrgName");
+    const credentialStatus = document.getElementById("credentialStatus");
+    const organizationForm = document.getElementById("organizationForm");
+    const organizationStatus = document.getElementById("organizationStatus");
+    const createOrgButton = document.getElementById("createOrgButton");
+    const organizationList = document.getElementById("organizationList");
+    const refreshOrgsButton = document.getElementById("refreshOrgsButton");
+    const organizationSelect = document.getElementById("organizationSelect");
+    const projectForm = document.getElementById("projectForm");
+    const projectStatus = document.getElementById("projectStatus");
+    const createProjectButton = document.getElementById("createProjectButton");
+    const credentialsPanel = document.getElementById("credentialsPanel");
+    const clientIdValue = document.getElementById("clientIdValue");
+    const clientSecretValue = document.getElementById("clientSecretValue");
+    const toggleSecretButton = document.getElementById("toggleSecretButton");
+    const projectPreview = document.getElementById("projectPreview");
+    let rawClientSecret = "";
+    let isSecretVisible = false;
+
+    function signinUrl() {
+        return `/api/auth/signin?next=${encodeURIComponent(window.location.pathname)}`;
+    }
+
+    function setStatus(element, type, message) {
+        element.className = `status ${type} show`;
+        element.textContent = message;
+    }
+
+    function clearStatus(element) {
+        element.className = "status";
+        element.textContent = "";
+    }
+
+    function extractError(data, fallback) {
+        return data?.error?.message || data?.message || fallback;
+    }
+
+    async function apiRequest(url, options = {}) {
+        const response = await fetch(url, {
+            credentials: "include",
+            headers: {
+                "Accept": "application/json",
+                ...(options.body ? {"Content-Type": "application/json"} : {}),
+                ...(options.headers || {})
+            },
+            ...options
+        });
+
+        const contentType = response.headers.get("content-type") || "";
+        const data = contentType.includes("application/json") ? await response.json() : null;
+
+        if (!contentType.includes("application/json")) {
+            window.location.href = signinUrl();
+            throw new Error("Authentication required");
+        }
+
+        if (!response.ok) {
+            throw new Error(extractError(data, "Request failed"));
+        }
+
+        return data;
+    }
+
+    function normalizeSlug(value) {
+        return value
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "")
+            .replace(/-{2,}/g, "-");
+    }
+
+    function maskSecret(secret) {
+        if (!secret) {
+            return "";
+        }
+
+        if (secret.length <= 12) {
+            return "•".repeat(secret.length);
+        }
+
+        return `${secret.slice(0, 7)}${"•".repeat(Math.min(secret.length - 11, 34))}${secret.slice(-4)}`;
+    }
+
+    function renderClientSecret() {
+        clientSecretValue.textContent = isSecretVisible ? rawClientSecret : maskSecret(rawClientSecret);
+        toggleSecretButton.textContent = isSecretVisible ? "Hide" : "Show";
+        toggleSecretButton.setAttribute("aria-label", isSecretVisible ? "Hide client secret" : "Show client secret");
+        toggleSecretButton.title = isSecretVisible ? "Hide client secret" : "Show client secret";
+    }
+
+    function setSelectedOrganization(orgId) {
+        state.selectedOrgId = orgId || "";
+        organizationSelect.value = state.selectedOrgId;
+        const selected = state.organizations.find((org) => org._id === state.selectedOrgId);
+        selectedOrgName.textContent = selected ? selected.organizationName : "None";
+        renderOrganizations();
+    }
+
+    function renderOrganizations() {
+        organizationCount.textContent = String(state.organizations.length);
+
+        if (state.organizations.length === 0) {
+            organizationList.innerHTML = '<div class="empty-state">No organizations yet. Create one above to enable project registration.</div>';
+            organizationSelect.innerHTML = '<option value="">Create an organization first</option>';
+            createProjectButton.disabled = true;
+            selectedOrgName.textContent = "None";
+            return;
+        }
+
+        organizationList.innerHTML = "";
+        organizationSelect.innerHTML = "";
+        createProjectButton.disabled = false;
+
+        state.organizations.forEach((org) => {
+            const option = document.createElement("option");
+            option.value = org._id;
+            option.textContent = org.organizationName;
+            organizationSelect.appendChild(option);
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = `org-item${org._id === state.selectedOrgId ? " active" : ""}`;
+            button.innerHTML = `
+                <span class="org-name">
+                    <span>${org.organizationName}</span>
+                    <span>${org._id === state.selectedOrgId ? "Selected" : "Select"}</span>
+                </span>
+                <span class="org-slug">/${org.slug}</span>
+            `;
+            button.addEventListener("click", () => setSelectedOrganization(org._id));
+            organizationList.appendChild(button);
+        });
+
+        if (!state.selectedOrgId || !state.organizations.some((org) => org._id === state.selectedOrgId)) {
+            setSelectedOrganization(state.organizations[0]._id);
+            return;
+        }
+
+        organizationSelect.value = state.selectedOrgId;
+    }
+
+    async function loadUser() {
+       try {
+           const response = await apiRequest("/api/auth/userinfo");
+           state.user = response.data;
+           userEmail.textContent = state.user?.email || state.user?.firstName || "Signed in";
+       }catch (e) {
+           console.log(e)
+       }
+    }
+
+    async function loadOrganizations() {
+        const response = await apiRequest("/api/organizations/org");
+        state.organizations = response.data?.organizations || [];
+        renderOrganizations();
+    }
+
+    organizationSelect.addEventListener("change", () => {
+        setSelectedOrganization(organizationSelect.value);
+    });
+
+    document.getElementById("organizationName").addEventListener("input", (event) => {
+        const slugInput = document.getElementById("organizationSlug");
+        if (!slugInput.dataset.edited) {
+            slugInput.value = normalizeSlug(event.target.value);
+        }
+    });
+
+    document.getElementById("organizationSlug").addEventListener("input", (event) => {
+        event.target.dataset.edited = "true";
+        event.target.value = normalizeSlug(event.target.value);
+    });
+
+    organizationForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearStatus(organizationStatus);
+        createOrgButton.disabled = true;
+        createOrgButton.textContent = "Creating...";
+
+        const payload = {
+            organizationName: document.getElementById("organizationName").value.trim(),
+            slug: document.getElementById("organizationSlug").value.trim(),
+            description: document.getElementById("organizationDescription").value.trim()
+        };
+
+        try {
+            const response = await apiRequest("/api/organizations/org", {
+                method: "POST",
+                body: JSON.stringify(payload)
+            });
+            const organization = response.data;
+            setStatus(organizationStatus, "success", response.message || "Organization created.");
+            organizationForm.reset();
+            document.getElementById("organizationSlug").dataset.edited = "";
+            await loadOrganizations();
+            if (organization?._id) {
+                setSelectedOrganization(organization._id);
+            }
+        } catch (error) {
+            setStatus(organizationStatus, "error", error.message || "Organization creation failed.");
+        } finally {
+            createOrgButton.disabled = false;
+            createOrgButton.textContent = "Create organization";
+        }
+    });
+
+    refreshOrgsButton.addEventListener("click", async () => {
+        refreshOrgsButton.disabled = true;
+        refreshOrgsButton.textContent = "Refreshing...";
+        try {
+            await loadOrganizations();
+        } finally {
+            refreshOrgsButton.disabled = false;
+            refreshOrgsButton.textContent = "Refresh";
+        }
+    });
+
+    projectForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearStatus(projectStatus);
+        credentialsPanel.classList.remove("show");
+
+        const orgId = organizationSelect.value;
+        if (!orgId) {
+            setStatus(projectStatus, "error", "Select an organization first.");
+            return;
+        }
+
+        createProjectButton.disabled = true;
+        createProjectButton.textContent = "Creating...";
+
+        const payload = {
+            projectName: document.getElementById("projectName").value.trim(),
+            domain: document.getElementById("projectDomain").value.trim(),
+            redirectUrl: document.getElementById("redirectUrl").value.trim(),
+            description: document.getElementById("projectDescription").value.trim()
+        };
+
+        try {
+            const response = await apiRequest(`/api/org/${encodeURIComponent(orgId)}/createproject`, {
+                method: "POST",
+                body: JSON.stringify(payload)
+            });
+
+            const project = response.data?.project;
+            const credentials = response.data?.credentials;
+            clientIdValue.textContent = credentials?.clientId || "";
+            rawClientSecret = credentials?.clientSecret || "";
+            isSecretVisible = false;
+            renderClientSecret();
+            credentialsPanel.classList.add("show");
+            credentialStatus.textContent = "Created";
+            setStatus(projectStatus, "success", response.message || "Project created.");
+
+            document.getElementById("previewProjectName").textContent = project?.projectName || payload.projectName;
+            document.getElementById("previewDomain").textContent = project?.domain || payload.domain;
+            document.getElementById("previewRedirectUrl").textContent = project?.redirectUrl || payload.redirectUrl;
+            document.getElementById("previewOrganization").textContent = selectedOrgName.textContent;
+            projectPreview.hidden = false;
+            projectForm.reset();
+            organizationSelect.value = orgId;
+        } catch (error) {
+            credentialStatus.textContent = "Failed";
+            setStatus(projectStatus, "error", error.message || "Project creation failed.");
+        } finally {
+            createProjectButton.disabled = false;
+            createProjectButton.textContent = "Create project";
+        }
+    });
+
+    toggleSecretButton.addEventListener("click", () => {
+        isSecretVisible = !isSecretVisible;
+        renderClientSecret();
+    });
+
+    document.querySelectorAll("[data-copy-target]").forEach((button) => {
+        button.addEventListener("click", async () => {
+            const target = document.getElementById(button.dataset.copyTarget);
+            const value = button.dataset.copyTarget === "clientSecretValue" ? rawClientSecret : target.textContent;
+            await navigator.clipboard.writeText(value);
+            const oldText = button.textContent;
+            button.textContent = "Copied";
+            setTimeout(() => {
+                button.textContent = oldText;
+            }, 1200);
+        });
+    });
+
+    (async function init() {
+        try {
+            await loadUser();
+            await loadOrganizations();
+            loadingScreen.hidden = true;
+            appShell.hidden = false;
+        } catch (error) {
+            window.location.href = signinUrl();
+        }
+    })();
+</script>
+</body>
+</html>

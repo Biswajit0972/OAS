@@ -3,52 +3,59 @@ import type {Request, Response, NextFunction} from "express";
 import * as jose from 'jose';
 
 import readKeys from "../../../common/utils/cert.js";
+import ApiError from "../../../common/utils/ApiError.js";
 
+const authCookieOptions = {
+    httpOnly: true,
+    secure: process.env.ISSUER?.startsWith("https://") ?? false,
+    sameSite: 'lax' as const,
+    path: '/api'
+};
 
 export default class Authenticate {
     async validateMyUser(req: Request, res: Response, next: NextFunction) {
-        const token = this.getTokenFromCookie('accessToken')(req, res);
+        const token = this.getTokenFromCookie('accessToken')(req);
         const {publicKey} = await readKeys();
         try {
-            const verify = await jose.jwtVerify(token as string, publicKey) ;
+            if (!token) {
+                throw ApiError.BadRequest("AccessToken is missing")
+            }
+
+            const verify = await jose.jwtVerify(token as string, publicKey);
+
             if (!verify.payload.sub) {
-                throw new Error("Token subject is missing");
+               throw ApiError.BadRequest("Token subject is missing")
             }
 
             req.user = verify.payload.sub;
             next();
         } catch (e) {
-              return res.status(303).clearCookie('accessToken', {
-                httpOnly: true,
-                secure: true,
-                sameSite: 'strict',
-                path: '/api'
-            }).clearCookie('refreshToken', {
-                httpOnly: true,
-                secure: true,
-                sameSite: 'strict',
-                path: '/api'
-            }).sendFile(path.resolve("public", "Authentication.html"));
+            return res.status(303)
+                .clearCookie('accessToken', authCookieOptions)
+                .clearCookie('refreshToken', authCookieOptions)
+                .sendFile(path.resolve("public", "Authentication.html"));
         }
     }
 
     getTokenFromCookie(token: string) {
-        return (req: Request, res: Response): string | unknown => {
+        return (req: Request): string | undefined => {
 
-            const cookies = req.cookies;
-            if (!cookies || !cookies[token]) return res.status(303).clearCookie('accessToken', {
-                httpOnly: true,
-                secure: true,
-                sameSite: 'strict',
-                path: '/api'
-            }).clearCookie('refreshToken', {
-                httpOnly: true,
-                secure: true,
-                sameSite: 'strict',
-                path: '/api'
-            }).sendFile(path.resolve("public", "Authentication.html"));
+            const cookieToken = req.cookies?.[token];
+            if (typeof cookieToken === "string" && cookieToken.trim()) {
+                return cookieToken;
+            }
 
-            return cookies[token] as string;
-        }
+            const authHeader = req.headers.authorization;
+
+            if (typeof authHeader === "string" && authHeader.startsWith("Bearer ")) {
+                const bearerToken = authHeader.split(" ")[1];
+                if (bearerToken && bearerToken.trim()) {
+                    return bearerToken;
+                }
+            }
+
+
+            return undefined;
+        };
     }
 }

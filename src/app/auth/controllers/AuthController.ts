@@ -1,5 +1,5 @@
 import * as jose from 'jose';
-import type {Request, Response} from "express";
+import type {CookieOptions, Request, Response} from "express";
 
 import ApiError from "../../../common/utils/ApiError.js";
 import ApiResponse from "../../../common/utils/ApiResponse.js";
@@ -10,6 +10,12 @@ import {generateAccessToken, generateRefreshToken} from "../../utils/verificaion
 import readKeys from "../../../common/utils/cert.js";
 import {User} from "../../model/users.Schema.js";
 
+const authCookieOptions: CookieOptions = {
+    httpOnly: true,
+    secure: process.env.ISSUER?.startsWith("https://") ?? false,
+    sameSite: 'lax',
+    path: '/api'
+};
 
 export default class AuthController {
     static openidConfig(req: Request, res: Response) {
@@ -19,8 +25,8 @@ export default class AuthController {
             ApiResponse.OK("OpenID configuration fetched successfully", {
                 issuer,
                 authorization_endpoint: `${issuer}/api/auth/`,
-                token_endpoint: `${issuer}/o/login`,
-                userinfo_endpoint: `${issuer}/userinfo`,
+                token_endpoint: `${issuer}/api/o/oauth2/v1/token`,
+                userinfo_endpoint: `${issuer}/api/o/oauth2/v1/user_info`,
                 jwks_uri: `${issuer}/api/auth/oauth2/v3/certs`,
                 response_types_supported: ["code"],
                 subject_types_supported: ["public"],
@@ -108,17 +114,7 @@ export default class AuthController {
 
         const refreshToken = await generateRefreshToken({id: String(user._id), email: user.email});
 
-        return res.status(200).cookie('accessToken', accessToken, {
-            httpOnly: true,
-            secure: true,
-            sameSite: 'strict',
-            path: '/api'
-        }).cookie('refreshToken', refreshToken, {
-            httpOnly: true,
-            secure: true,
-            sameSite: 'strict',
-            path: '/api'
-        }).json(
+        return res.status(200).cookie('accessToken', accessToken, authCookieOptions).cookie('refreshToken', refreshToken, authCookieOptions).json(
             ApiResponse.OK("Login successful", {
                 accessToken,
                 refreshToken
@@ -141,13 +137,13 @@ export default class AuthController {
 
         return res.status(200).clearCookie('accessToken', {
             httpOnly: true,
-            secure: true,
-            sameSite: 'strict',
+            secure: authCookieOptions.secure,
+            sameSite: authCookieOptions.sameSite,
             path: '/api'
         }).clearCookie('refreshToken', {
             httpOnly: true,
-            secure: true,
-            sameSite: 'strict',
+            secure: authCookieOptions.secure,
+            sameSite: authCookieOptions.sameSite,
             path: '/api'
         }).json(
             ApiResponse.OK("User account deleted successfully")

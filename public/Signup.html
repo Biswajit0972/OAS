@@ -321,7 +321,7 @@
         </form>
 
         <div class="footer">
-            Already have an account? <a href="http://localhost:3000/api/auth/signin">Sign in</a>
+            Already have an account? <a class="signin-link" href="/api/auth/signin">Sign in</a>
         </div>
     </div>
 </div>
@@ -336,9 +336,12 @@
     const togglePasswordBtn = document.getElementById("togglePassword");
     const submitBtn = document.getElementById("submitBtn");
     const messageBox = document.getElementById("messageBox");
-    console.log(nextUrl)
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/;
+
+    if (nextUrl) {
+        document.querySelector(".signin-link").href = `/api/auth/signin?next=${encodeURIComponent(nextUrl)}`;
+    }
 
     function showMessage(type, text) {
         messageBox.className = `message ${type}`;
@@ -412,11 +415,11 @@
 
             showMessage("success", data?.message || "Account created successfully.");
             if (nextUrl) {
-                window.location.href = `http://localhost:3000${nextUrl}`;
+                window.location.href = `/api/auth/signin?next=${encodeURIComponent(nextUrl)}`;
                 return;
             }
             setTimeout(() => {
-                window.location.href = "api/auth/signin";
+                window.location.href = "/api/auth/signin";
             }, 900);
         } catch (error) {
             showMessage("error", error.message || "Something went wrong");
