@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>My Own Auth Server</title>
+    <style>
+        :root {
+            --ink: #121417;
+            --muted: #5f6875;
+            --paper: #fbfaf7;
+            --panel: #ffffff;
+            --line: #e4dfd6;
+            --green: #0f766e;
+            --green-dark: #115e59;
+            --blue: #2563eb;
+            --amber: #f59e0b;
+            --rose: #e11d48;
+            --shadow: 0 24px 70px rgba(18, 20, 23, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: linear-gradient(120deg, rgba(15, 118, 110, 0.10), transparent 34%),
+            linear-gradient(300deg, rgba(37, 99, 235, 0.10), transparent 38%),
+            var(--paper);
+            color: var(--ink);
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .page {
+            width: min(1160px, calc(100% - 40px));
+            margin: 0 auto;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 24px 0;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            letter-spacing: 0;
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            color: white;
+            background: linear-gradient(135deg, var(--green), var(--blue));
+            box-shadow: 0 12px 24px rgba(15, 118, 110, 0.22);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-link,
+        .button {
+            min-height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border-radius: 8px;
+            padding: 0 15px;
+            font-weight: 700;
+            font-size: 0.94rem;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .nav-link {
+            color: var(--muted);
+        }
+
+        .nav-link:hover {
+            color: var(--ink);
+            background: rgba(18, 20, 23, 0.05);
+        }
+
+        .button {
+            border: 1px solid transparent;
+        }
+
+        .button.primary {
+            color: white;
+            background: var(--green);
+            box-shadow: 0 14px 28px rgba(15, 118, 110, 0.24);
+        }
+
+        .button.primary:hover {
+            background: var(--green-dark);
+        }
+
+        .button.secondary {
+            background: white;
+            border-color: var(--line);
+            color: var(--ink);
+        }
+
+        .hero {
+            min-height: calc(100vh - 92px);
+            display: grid;
+            grid-template-columns: minmax(0, 1.02fr) minmax(360px, 0.98fr);
+            gap: 44px;
+            align-items: center;
+            padding: 28px 0 72px;
+        }
+
+        .eyebrow {
+            width: fit-content;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 18px;
+            padding: 8px 11px;
+            border: 1px solid rgba(15, 118, 110, 0.22);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.72);
+            color: var(--green-dark);
+            font-size: 0.86rem;
+            font-weight: 800;
+        }
+
+        .eyebrow-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--amber);
+        }
+
+        h1 {
+            margin: 0;
+            max-width: 760px;
+            font-size: clamp(2.6rem, 7vw, 5.7rem);
+            line-height: 0.96;
+            letter-spacing: 0;
+        }
+
+        .lead {
+            max-width: 650px;
+            margin: 24px 0 0;
+            color: var(--muted);
+            font-size: clamp(1.05rem, 2vw, 1.28rem);
+            line-height: 1.7;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .quick-facts {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 36px;
+        }
+
+        .fact {
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.72);
+        }
+
+        .fact strong {
+            display: block;
+            font-size: 1.32rem;
+            line-height: 1;
+        }
+
+        .fact span {
+            display: block;
+            margin-top: 7px;
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .visual {
+            position: relative;
+        }
+
+        .server-window {
+            overflow: hidden;
+            border: 1px solid rgba(18, 20, 23, 0.10);
+            border-radius: 8px;
+            background: #101419;
+            box-shadow: var(--shadow);
+        }
+
+        .window-bar {
+            height: 42px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: #171c23;
+        }
+
+        .window-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 999px;
+        }
+
+        .window-dot.red {
+            background: #fb7185;
+        }
+
+        .window-dot.yellow {
+            background: #fbbf24;
+        }
+
+        .window-dot.green {
+            background: #34d399;
+        }
+
+        .terminal {
+            padding: 22px;
+            color: #d8dee9;
+        }
+
+        .terminal pre {
+            margin: 0;
+            overflow-x: auto;
+            font: 0.9rem/1.7 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        }
+
+        .comment {
+            color: #8aa0b6;
+        }
+
+        .key {
+            color: #7dd3fc;
+        }
+
+        .value {
+            color: #86efac;
+        }
+
+        .flow {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .flow-step {
+            min-height: 96px;
+            padding: 16px;
+            border-radius: 8px;
+            background: white;
+            border: 1px solid var(--line);
+        }
+
+        .flow-step .icon {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            color: white;
+            font-weight: 900;
+        }
+
+        .flow-step:nth-child(1) .icon {
+            background: var(--green);
+        }
+
+        .flow-step:nth-child(2) .icon {
+            background: var(--blue);
+        }
+
+        .flow-step:nth-child(3) .icon {
+            background: var(--amber);
+        }
+
+        .flow-step:nth-child(4) .icon {
+            background: var(--rose);
+        }
+
+        .flow-step h2 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .flow-step p {
+            margin: 7px 0 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .section {
+            padding: 70px 0;
+            border-top: 1px solid rgba(18, 20, 23, 0.08);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 24px;
+            align-items: end;
+            margin-bottom: 26px;
+        }
+
+        .section h2 {
+            margin: 0;
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            letter-spacing: 0;
+        }
+
+        .section-header p {
+            max-width: 470px;
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .feature {
+            min-height: 190px;
+            padding: 20px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.78);
+        }
+
+        .feature h3 {
+            margin: 0;
+            font-size: 1.05rem;
+        }
+
+        .feature p {
+            margin: 10px 0 0;
+            color: var(--muted);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .clone-panel {
+            display: grid;
+            grid-template-columns: minmax(0, 0.95fr) minmax(320px, 1.05fr);
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .steps,
+        .command-box {
+            border-radius: 8px;
+            border: 1px solid var(--line);
+            background: white;
+            padding: 24px;
+        }
+
+        .steps ol {
+            margin: 0;
+            padding-left: 22px;
+        }
+
+        .steps li {
+            margin: 0 0 18px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .steps li:last-child {
+            margin-bottom: 0;
+        }
+
+        .steps strong {
+            color: var(--ink);
+        }
+
+        .command-box {
+            background: #101419;
+            color: #e5edf5;
+        }
+
+        .command-box code {
+            display: block;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font: 0.95rem/1.8 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        }
+
+        .footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 26px 0 34px;
+            color: var(--muted);
+            font-size: 0.94rem;
+        }
+
+        @media (max-width: 920px) {
+            .hero,
+            .clone-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                min-height: auto;
+                padding-top: 24px;
+            }
+
+            .quick-facts,
+            .feature-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .section-header {
+                display: block;
+            }
+
+            .section-header p {
+                margin-top: 12px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .page {
+                width: min(100% - 28px, 1160px);
+            }
+
+            .nav {
+                align-items: flex-start;
+            }
+
+            .nav-links {
+                flex-direction: column;
+                align-items: stretch;
+                width: min(180px, 44vw);
+            }
+
+            .nav-link,
+            .button {
+                min-height: 38px;
+                padding: 0 10px;
+                font-size: 0.86rem;
+            }
+
+            .quick-facts,
+            .feature-grid,
+            .flow {
+                grid-template-columns: 1fr;
+            }
+
+            .terminal {
+                padding: 16px;
+            }
+
+            .footer {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+<main class="page">
+    <nav class="nav" aria-label="Main navigation">
+        <a class="brand" href="/">
+            <span class="brand-mark" aria-hidden="true">OIDC</span>
+            <span>My Own Auth Server</span>
+        </a>
+        <div class="nav-links">
+            <a class="nav-link" href="/api/auth/.well-known/openid-configuration">Discovery</a>
+            <a class="nav-link" href="/dashboard">Dashboard</a>
+            <a class="nav-link" href="/api/auth/signin">Sign in</a>
+            <a class="button primary" href="/api/auth/signup">Start</a>
+        </div>
+    </nav>
+
+    <section class="hero" aria-labelledby="hero-title">
+        <div>
+            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Learn OIDC by running the server
+                yourself</p>
+            <h1 id="hero-title">A cloneable authentication server for real OIDC practice.</h1>
+            <p class="lead">
+                My Own Auth Server is a small authentication backend you can run locally, inspect, change,
+                and connect to your own apps. Use it to learn OpenID Connect concepts, test login flows,
+                issue tokens, expose user info, and build projects without depending on a hosted identity provider.
+            </p>
+            <div class="hero-actions">
+                <a class="button primary" href="/dashboard">Open dashboard</a>
+                <a class="button secondary" href="/api/auth/.well-known/openid-configuration">View OIDC discovery</a>
+            </div>
+            <div class="quick-facts" aria-label="Project highlights">
+                <div class="fact">
+                    <strong>OIDC</strong>
+                    <span>Discovery, authorization, token, user info, and JWKS endpoints.</span>
+                </div>
+                <div class="fact">
+                    <strong>Local</strong>
+                    <span>Run the server on your machine and learn from the code path.</span>
+                </div>
+                <div class="fact">
+                    <strong>Hackable</strong>
+                    <span>Extend projects, organizations, clients, and consent behavior.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="visual" aria-label="OIDC server preview">
+            <div class="server-window">
+                <div class="window-bar" aria-hidden="true">
+                    <span class="window-dot red"></span>
+                    <span class="window-dot yellow"></span>
+                    <span class="window-dot green"></span>
+                </div>
+                <div class="terminal">
+<pre><span class="comment"># OIDC discovery response</span>
+{
+  <span class="key">"issuer"</span>: <span class="value">"http://localhost:3000"</span>,
+  <span class="key">"authorization_endpoint"</span>: <span class="value">"/api/o/oauth2/v1/auth"</span>,
+  <span class="key">"token_endpoint"</span>: <span class="value">"/api/o/oauth2/v1/token"</span>,
+  <span class="key">"userinfo_endpoint"</span>: <span class="value">"/api/o/oauth2/v1/userinfo"</span>,
+  <span class="key">"jwks_uri"</span>: <span class="value">"/api/auth/oauth2/v3/certs"</span>
+}</pre>
+                </div>
+            </div>
+            <div class="flow">
+                <article class="flow-step">
+                    <div class="icon" aria-hidden="true">1</div>
+                    <h2>Register users</h2>
+                    <p>Create accounts and sign in with the built-in auth pages.</p>
+                </article>
+                <article class="flow-step">
+                    <div class="icon" aria-hidden="true">2</div>
+                    <h2>Create projects</h2>
+                    <p>Model clients and redirect URLs for your own apps.</p>
+                </article>
+                <article class="flow-step">
+                    <div class="icon" aria-hidden="true">3</div>
+                    <h2>Authorize</h2>
+                    <p>Practice consent and authorization code style flows.</p>
+                </article>
+                <article class="flow-step">
+                    <div class="icon" aria-hidden="true">4</div>
+                    <h2>Use tokens</h2>
+                    <p>Validate identity claims and call the user info endpoint.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" aria-labelledby="why-title">
+        <div class="section-header">
+            <h2 id="why-title">Built for learning and project work.</h2>
+            <p>
+                Hosted providers are great for production, but they hide the moving parts. This project keeps
+                the OIDC pieces close enough to read, debug, and adapt.
+            </p>
+        </div>
+        <div class="feature-grid">
+            <article class="feature">
+                <h3>Understand the protocol</h3>
+                <p>Follow requests from sign in to consent, token generation, JWKS, and user info.</p>
+            </article>
+            <article class="feature">
+                <h3>Develop with your own server</h3>
+                <p>Point a frontend, mobile app, or backend service at a local identity provider.</p>
+            </article>
+            <article class="feature">
+                <h3>Customize behavior</h3>
+                <p>Change validation rules, user data, organizations, projects, and client setup.</p>
+            </article>
+            <article class="feature">
+                <h3>Ship experiments faster</h3>
+                <p>Clone the repo, configure environment variables, and keep authentication under your control.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="section" id="clone" aria-labelledby="clone-title">
+        <div class="section-header">
+            <h2 id="clone-title">Clone it, run it, connect your app.</h2>
+            <p>
+                Start locally, then modify the server as your learning path or project requirements grow.
+            </p>
+        </div>
+        <div class="clone-panel">
+            <div class="steps">
+                <ol>
+                    <li><strong>Clone the repository.</strong> Keep a copy you can break, inspect, and rebuild.</li>
+                    <li><strong>Install dependencies.</strong> The server uses Express, TypeScript, MongoDB, JWT, and
+                        JOSE.
+                    </li>
+                    <li><strong>Configure environment variables.</strong> Add MongoDB and server settings for your
+                        machine.
+                    </li>
+                    <li><strong>Run the dev server.</strong> Use the OIDC endpoints from your own frontend or API.</li>
+                </ol>
+            </div>
+            <div class="command-box" aria-label="Setup commands">
+                <code>git clone &lt;your-repository-url&gt;
+                    cd my-own-server
+                    npm install
+                    npm run dev</code>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <span>My Own Auth Server</span>
+        <span>Learn the flow. Own the implementation.</span>
+    </footer>
+</main>
+</body>
+</html>
