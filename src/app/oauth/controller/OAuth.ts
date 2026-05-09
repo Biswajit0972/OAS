@@ -107,9 +107,8 @@ export default class OAuth {
         if (!isUserRegisteredWithClient) {
             await Connection.create({userId: user._id, projectId: new Types.ObjectId(req.pId!)});
         }
-
         const uri = `${redirect_uri}?code=${userId}`
-        return res.status(302).redirect(uri)
+        return res.redirect(uri)
     }
 
     static async generateToken(req: Request, res: Response) {

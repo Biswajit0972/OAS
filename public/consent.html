@@ -224,7 +224,7 @@
 
         window.location.href = `https://oidc-production-9d1a.up.railway.app/api/o/oauth2/v1/auth/decision` +
             `?client_id=${encodeURIComponent(formData.get('client_id'))}` +
-            `&redirect_uri=${encodeURIComponent(formData.get('redirect_uri'))}` +
+            `&redirect_uri=https://checkbox-version-2-production.up.railway.app/callback` +
             `&response_type=${encodeURIComponent(formData.get('response_type'))}` +
             `&scope=${encodeURIComponent(formData.get('scope'))}` +
             `&state=${encodeURIComponent(formData.get('state'))}` +

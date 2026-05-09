@@ -14,9 +14,9 @@ export default function validateClient() {
 
         const project = await Project.findOne({clientId: req.query.client_id as string}).select('clientId redirectUrl');
 
+        const reqUri = req.query.redirect_uri as string;
 
-        if (!project  || project.redirectUrl !== req.query.redirect_uri) {
-            
+        if (!project  || project.redirectUrl !== reqUri.trim()) {
             throw ApiError.BadRequest("Invalid query");
         }
 
