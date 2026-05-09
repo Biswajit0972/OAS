@@ -219,10 +219,17 @@
     const form = document.querySelector(".form");
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
+
         const formData = new FormData(event.target);
-        const uri = `http://localhost:3000/api/o/oauth2/v1/auth/decision?client_id=${formData.get('client_id')}&redirect_uri=${formData.get('redirect_uri')}&response_type=${formData.get('response_type')}&scope=${formData.get('scope')}&state=${formData.get('state')}&decision=${formData.get('decision')}`;
-        window.location.href = uri;
-    })
+
+        window.location.href = `https://oidc-production-9d1a.up.railway.app/api/o/oauth2/v1/auth/decision` +
+            `?client_id=${encodeURIComponent(formData.get('client_id'))}` +
+            `&redirect_uri=${encodeURIComponent(formData.get('redirect_uri'))}` +
+            `&response_type=${encodeURIComponent(formData.get('response_type'))}` +
+            `&scope=${encodeURIComponent(formData.get('scope'))}` +
+            `&state=${encodeURIComponent(formData.get('state'))}` +
+            `&decision=${encodeURIComponent(formData.get('decision'))}`;
+    });
 
 </script>
 </body>
