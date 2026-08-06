@@ -1,13 +1,13 @@
 import {Types} from "mongoose";
 
+export {}
+
 declare global {
     namespace Express {
         interface Request {
-            user?: string;
+            user:string;
+            pId:string;
             orgId: Types.ObjectId;
-            pId: string;
         }
     }
 }
-
-export {};

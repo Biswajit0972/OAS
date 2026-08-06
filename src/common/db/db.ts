@@ -14,7 +14,6 @@ function connect(uri: string):Fn {
                 return res.connection.readyState;
             } catch (e) {
                 retry++;
-                // @ts-ignore
                 await new Promise<void>(res => setTimeout(res, delay));
             }
         } while (retry < maxRetries);
