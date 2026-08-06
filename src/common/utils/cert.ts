@@ -8,12 +8,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export default async function readKeys():Promise<{privateKey:CryptoKey, publicKey:CryptoKey}> {
-    const privatePem = readFileSync(
+    const privatePem = process.env.JWT_PRIVATE_KEY || readFileSync(
         path.join(__dirname, '..', '..', '..', 'cert', 'private.pem'),
         'utf-8'
     )
 
-    const publicPem = readFileSync(
+    const publicPem =process.env.JWT_PUBLIC_KEY || readFileSync(
         path.join(__dirname, '..', '..', '..', 'cert', 'public.pub'),
         'utf-8'
     )
