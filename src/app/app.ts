@@ -7,7 +7,6 @@ import errorHandler from "./utils/errorHandler.js";
 import authRouter from "./auth/router/router.js";
 import organizationRouter from "./organization/route.js";
 import pRouter from "./project/router/route.js";
-import Authenticate from "./auth/middleware/authenticate.js";
 import oAuthRouter from "./oauth/route/route.js";
 import cors from  "cors";
 export default function createApp(): Application {
