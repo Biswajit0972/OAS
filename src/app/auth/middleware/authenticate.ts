@@ -1,41 +1,34 @@
-import path from "node:path";
 import type {Request, Response, NextFunction} from "express";
 import * as jose from 'jose';
-
 import readKeys from "../../../common/utils/cert.js";
-import ApiError from "../../../common/utils/ApiError.js";
-
-const authCookieOptions = {
-    httpOnly: true,
-    secure: process.env.ISSUER?.startsWith("https://") ?? false,
-    sameSite: 'lax' as const,
-    path: '/api'
-};
+import {User} from "../../model/users.Schema.js";
 
 export default class Authenticate {
-    async validateMyUser(req: Request, res: Response, next: NextFunction) {
-        const token = this.getTokenFromCookie('accessToken')(req);
-        const {publicKey} = await readKeys();
-        try {
+    validateMyUser(tokenName?: string | "accessToken" | "refreshToken" | "auth") {
+        return async (req: Request, res: Response, next: NextFunction) => {
+            const token = this.getTokenFromCookie(tokenName ? tokenName : "accessToken")(req);
+
             if (!token) {
-                throw ApiError.BadRequest("AccessToken is missing")
+                return this.UnAuthorized(req, res);
             }
 
-            const verify = await jose.jwtVerify(token as string, publicKey);
+            const {publicKey} = await readKeys();
 
-            if (!verify.payload.sub) {
-               throw ApiError.BadRequest("Token subject is missing")
+            const {payload} = await jose.jwtVerify(token as string, publicKey);
+
+            if (!payload.sub) {
+                return this.UnAuthorized(req, res);
             }
 
-            req.user = verify.payload.sub;
+            if (!(await User.findById(payload.sub))) {
+                return this.UnAuthorized(req, res);
+            }
+
+            req.user = payload.sub;
             next();
-        } catch (e) {
-            return res.status(303)
-                .clearCookie('accessToken', authCookieOptions)
-                .clearCookie('refreshToken', authCookieOptions)
-                .sendFile(path.resolve("public", "Authentication.html"));
         }
     }
+
 
     getTokenFromCookie(token: string) {
         return (req: Request): string | undefined => {
@@ -57,5 +50,11 @@ export default class Authenticate {
 
             return undefined;
         };
+    }
+
+    protected UnAuthorized(req: Request, res: Response) {
+        const nextPath = encodeURI(req.originalUrl);
+
+        return res.status(303).redirect(`pre/signin?nextPath=${nextPath}`);
     }
 }
