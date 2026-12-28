@@ -1,14 +1,16 @@
 import {Router} from "express";
-import AuthController from "../controllers/AuthController.js";
+import Authenticate from "../../middleware/authenticate.js";
+import {LoginSchema, registerSchema} from "../../types/types.js";
+import AuthController from "../../controllers/AuthController.js";
+import validate from "../../../utils/validate.js"
 
-import {LoginSchema, registerSchema} from "../types/types.js";
-import Authenticate from "../middleware/authenticate.js";
-import validate from "../../utils/validate.js";
-
-const authRouter = Router();
+const authRouter: Router = Router();
 const validator = new Authenticate();
-authRouter.get("/signin", AuthController.renderLoginPage);
-authRouter.get("/signup", AuthController.renderSignPage);
+
+//! presentation route
+
+
+//! api routes
 authRouter.post("/o/register", validate(registerSchema), AuthController.signup);
 authRouter.post("/o/login", validate(LoginSchema), AuthController.login);
 authRouter.post("/forgot-password", validator.validateMyUser.bind(validator), AuthController.forgotPassword);
