@@ -3,14 +3,12 @@ import z from 'zod';
 export const registerSchema  = z.object({
   email: z.string().regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/).trim().toLowerCase(),
   password: z.string().min(8).max(20).regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/),
-  firstName: z.string().toLowerCase().trim().max(30).min(3),
-  lastName: z.string().toLowerCase().trim().max(20).min(2)
+  name: z.string().toLowerCase().min(4).max(50),
 });
 
 export const LoginSchema  = z.object({
   email: z.string().regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/).trim().toLowerCase(),
   password: z.string().min(8).max(20).regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/),
-
 });
 
 
