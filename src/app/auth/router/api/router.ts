@@ -13,13 +13,13 @@ const validator = new Authenticate();
 //! api routes
 authRouter.post("/o/register", validate(registerSchema), AuthController.signup);
 authRouter.post("/o/login", validate(LoginSchema), AuthController.login);
-authRouter.post("/forgot-password", validator.validateMyUser.bind(validator), AuthController.forgotPassword);
-authRouter.patch("/users/:userId", validator.validateMyUser.bind(validator), AuthController.updateUserProfile);
-authRouter.delete("/users/:userId", validator.validateMyUser.bind(validator), AuthController.deleteUserAccount);
+authRouter.post("/forgot-password", validator.validateMyUser().bind(validator), AuthController.forgotPassword);
+authRouter.patch("/users/:userId", validator.validateMyUser().bind(validator), AuthController.updateUserProfile);
+authRouter.delete("/users/:userId", validator.validateMyUser().bind(validator), AuthController.deleteUserAccount);
 authRouter.get("/.well-known/openid-configuration", AuthController.openidConfig);
 
 authRouter.get('/oauth2/v3/certs', AuthController.renderPublicKey)
-authRouter.get('/userinfo', validator.validateMyUser.bind(validator), AuthController.getUserInfo)
+authRouter.get('/userinfo', validator.validateMyUser().bind(validator), AuthController.getUserInfo)
 // // private
 // authRouter.get("/token")
 
