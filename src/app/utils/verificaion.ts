@@ -17,7 +17,7 @@ export async function generateAccessToken(payload: JWTClaims) {
     return jwt
 }
 
-export async function generateRefreshToken(payload: { id: string, email: string }) {
+export async function generateRefreshToken(payload: JWTClaims) {
     const {privateKey} = await readKeys();
     return await new jose.SignJWT(payload)
         .setProtectedHeader({alg: 'RS256'})
