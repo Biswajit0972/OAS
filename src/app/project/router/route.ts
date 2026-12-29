@@ -5,7 +5,7 @@ import ProjectController from "../controller/ProjectController.js";
 import validateParams from "../middleware/validateParams.js";
 import {ProjectRegisterSchema} from "../types/type.js";
 
-const pRouter = Router();
+const pRouter:Router = Router();
 const validator = new Authenticate();
 
 // pRouter.get(':org/getProjects')

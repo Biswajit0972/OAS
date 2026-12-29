@@ -5,7 +5,7 @@ import OrganizationController from "./controller/OrganizationController.js";
 import validate from "../utils/validate.js";
 import {OrganisationSchema} from "./types/type.js";
 
-const organizationRouter = Router();
+const organizationRouter:Router = Router();
 const validator = new Authenticate();
 
 organizationRouter.get(

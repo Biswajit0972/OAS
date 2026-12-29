@@ -131,7 +131,7 @@ export default class OAuth {
         }
         const accessToken = await generateAccessToken(claims);
 
-        const refreshToken = await generateRefreshToken({id: String(user._id), email: user.email});
+        const refreshToken = await generateRefreshToken(claims);
 
         return res.status(200).json(ApiResponse.OK("Token regenerated successfully.", {
             accessToken,

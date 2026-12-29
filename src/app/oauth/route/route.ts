@@ -7,7 +7,7 @@ import validateUserShortCode from "../middleware/validateUserShortCode.js";
 import validate from "../../utils/validate.js";
 import {OAuthSchema} from "../../auth/types/types.js";
 
-const oAuthRouter = Router();
+const oAuthRouter:Router = Router();
 const validateUser = new ValidateUser();
 // Authentication Route
 oAuthRouter.get('/auth', validateClient(), validateUser.validateMyUser.bind(validateUser), OAuth.renderConsentPage);
