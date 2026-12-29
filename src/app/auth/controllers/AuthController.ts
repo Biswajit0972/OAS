@@ -14,7 +14,7 @@ const authCookieOptions: CookieOptions = {
     httpOnly: true,
     secure: process.env.ISSUER?.startsWith("https://") ?? false,
     sameSite: 'lax',
-    path: '/api'
+    path: '/'
 };
 
 export default class AuthController {
@@ -101,18 +101,30 @@ export default class AuthController {
         if (hashedPassword !== user.password) {
             throw ApiError.Unauthorized("Invalid email or password");
         }
-        const accessToken = await generateAccessToken(
-            {
-                iss: `${process.env.issuer!}`,
-                sub: String(user._id),
-                email: user.email,
-                email_verified: user.isVerified!,
-                exp: 1222, given_name: "",
-                name: user.firstName
-            }
-        );
 
-        const refreshToken = await generateRefreshToken({id: String(user._id), email: user.email});
+        const now = Math.floor(Date.now() / 1000);
+
+        const accessToken = await generateAccessToken({
+            iss: process.env.ISSUER!,
+            sub: String(user._id),
+            email: user.email,
+            email_verified: user.isVerified!,
+            iat: now,
+            exp: now + 15 * 60, // 15 minutes
+            given_name: user.firstName,
+            name: user.firstName,
+        });
+
+        const refreshToken = await generateRefreshToken({
+            iss: process.env.ISSUER!,
+            sub: String(user._id),
+            email: user.email,
+            email_verified: user.isVerified!,
+            iat: now,
+            exp: now + 30 * 24 * 60 * 60, // 15 minutes
+            given_name: user.firstName,
+            name: user.firstName,
+        });
 
         return res.status(200).cookie('accessToken', accessToken, authCookieOptions).cookie('refreshToken', refreshToken, authCookieOptions).json(
             ApiResponse.OK("Login successful", {
@@ -139,12 +151,12 @@ export default class AuthController {
             httpOnly: true,
             secure: authCookieOptions.secure,
             sameSite: authCookieOptions.sameSite,
-            path: '/api'
+            path: '/'
         }).clearCookie('refreshToken', {
             httpOnly: true,
             secure: authCookieOptions.secure,
             sameSite: authCookieOptions.sameSite,
-            path: '/api'
+            path: '/'
         }).json(
             ApiResponse.OK("User account deleted successfully")
         );
