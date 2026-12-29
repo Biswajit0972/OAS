@@ -20,14 +20,6 @@ export default class OrganizationController {
             if (organization) return res.status(409).json(ApiResponse.Conflict("Slug already registered", {meta: {slug}}))
         }
 
-        const existingOrganization = await Organization.findOne({
-            $or: [{organizationName}, {slug}],
-        });
-
-        if (existingOrganization) {
-            throw ApiError.Conflict("Organization already exists");
-        }
-
         const organization = await Organization.create({organizationName, slug, owner: userId!, description});
 
         return res.status(201).json(

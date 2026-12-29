@@ -10,28 +10,28 @@ const validator = new Authenticate();
 
 organizationRouter.get(
     "/org",
-    validator.validateMyUser.bind(validator),
+    validator.validateMyUser().bind(validator),
     OrganizationController.getAllOrganizations
 );
 organizationRouter.get(
     "/org/find",
-    validator.validateMyUser.bind(validator),
+    validator.validateMyUser().bind(validator),
     OrganizationController.getOrganizationById
 );
 organizationRouter.post(
     "/org",
-    validator.validateMyUser.bind(validator),
+    validator.validateMyUser().bind(validator),
     validate(OrganisationSchema),
     OrganizationController.createOrganization
 );
 organizationRouter.patch(
     "/org/:organizationId",
-    validator.validateMyUser.bind(validator),
+    validator.validateMyUser().bind(validator),
     OrganizationController.updateOrganization
 );
 organizationRouter.delete(
     "/org/:organizationId",
-    validator.validateMyUser.bind(validator),
+    validator.validateMyUser().bind(validator),
     OrganizationController.deleteOrganization
 );
 
