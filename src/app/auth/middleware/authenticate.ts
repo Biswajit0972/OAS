@@ -2,6 +2,7 @@ import type {Request, Response, NextFunction} from "express";
 import * as jose from 'jose';
 import readKeys from "../../../common/utils/cert.js";
 import {User} from "../../model/users.Schema.js";
+import type {JOSEError} from "jose/errors";
 
 export default class Authenticate {
     validateMyUser(tokenName?: string | "accessToken" | "refreshToken" | "auth") {
@@ -14,17 +15,26 @@ export default class Authenticate {
 
             const {publicKey} = await readKeys();
 
-            const {payload} = await jose.jwtVerify(token as string, publicKey);
+            let sub = undefined;
 
-            if (!payload.sub) {
+            try {
+                const {payload} = await jose.jwtVerify(token as string, publicKey);
+                sub = payload.sub;
+            } catch (err) {
+                const e = err as JOSEError;
+                console.log(e.message);
                 return this.UnAuthorized(req, res);
             }
 
-            if (!(await User.findById(payload.sub))) {
+            if (!sub) {
                 return this.UnAuthorized(req, res);
             }
 
-            req.user = payload.sub;
+            if (!(await User.findById(sub))) {
+                return this.UnAuthorized(req, res);
+            }
+
+            req.user = sub;
             next();
         }
     }
@@ -55,6 +65,6 @@ export default class Authenticate {
     protected UnAuthorized(req: Request, res: Response) {
         const nextPath = encodeURI(req.originalUrl);
 
-        return res.status(303).redirect(`pre/signin?nextPath=${nextPath}`);
+        return res.status(303).redirect(`/pre/signin?nextPath=${nextPath}`);
     }
 }
