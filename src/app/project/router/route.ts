@@ -11,7 +11,7 @@ const validator = new Authenticate();
 // pRouter.get(':org/getProjects')
 pRouter.post(
     '/:org/createproject',
-    validator.validateMyUser.bind(validator),
+    validator.validateMyUser().bind(validator),
     validate(ProjectRegisterSchema),
     validateParams(),
     ProjectController.createProject
