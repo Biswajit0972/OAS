@@ -22,7 +22,7 @@ export default class Authenticate {
                 sub = payload.sub;
             } catch (err) {
                 const e = err as JOSEError;
-                console.log(e.message);
+                console.log(e.code);
                 return this.UnAuthorized(req, res);
             }
 
@@ -63,7 +63,7 @@ export default class Authenticate {
     }
 
     protected UnAuthorized(req: Request, res: Response) {
-        const nextPath = encodeURI(req.originalUrl);
+        const nextPath = encodeURIComponent(req.originalUrl);
 
         return res.status(303).redirect(`/pre/signin?nextPath=${nextPath}`);
     }
