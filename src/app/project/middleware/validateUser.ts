@@ -35,25 +35,25 @@ async function internalUse(publicKey: CryptoKey, token?: string) {
 }
 
 export default class ValidateUser extends Authenticate {
-    validateMyUser() {
-        return async (req: Request, res: Response, next: NextFunction) => {
-            const {publicKey} = await readKeys();
-
-            const token = this.getTokenFromCookie('accessToken')(req);
-            try {
-                req.user = await internalUse(publicKey, token);
-                next();
-            } catch (error) {
-                const nextPath = encodeURIComponent(req.originalUrl);
-
-                return res.status(302).clearCookie('accessToken', {
-                    ...authCookieOptions
-                }).clearCookie('refreshToken', {
-                    ...authCookieOptions
-                }).redirect(`${process.env.ISSUER}/api/auth/signin?next=${nextPath}`)
-            }
-        }
-    }
+    // validateMyUser() {
+    //     return async (req: Request, res: Response, next: NextFunction) => {
+    //         const {publicKey} = await readKeys();
+    //
+    //         const token = this.getTokenFromCookie('accessToken')(req);
+    //         try {
+    //             req.user = await internalUse(publicKey, token);
+    //             next();
+    //         } catch (error) {
+    //             const nextPath = encodeURIComponent(req.originalUrl);
+    //
+    //             return res.status(302).clearCookie('accessToken', {
+    //                 ...authCookieOptions
+    //             }).clearCookie('refreshToken', {
+    //                 ...authCookieOptions
+    //             }).redirect(`${process.env.ISSUER}/api/auth/signin?next=${nextPath}`)
+    //         }
+    //     }
+    // }
 
     // TODO: MAKE IT DYNAMIC NEXT VERSION
     async validateMyUserViaRefreshToken(req: Request, res: Response, next: NextFunction) {
