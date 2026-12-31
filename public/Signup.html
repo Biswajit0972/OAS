@@ -414,12 +414,13 @@
             }
 
             showMessage("success", data?.message || "Account created successfully.");
+
             if (nextUrl) {
-                window.location.href = `/api/auth/signin?next=${encodeURIComponent(nextUrl)}`;
+                window.location.href = `/pre/signin?next=${encodeURIComponent(nextUrl)}`;
                 return;
             }
             setTimeout(() => {
-                window.location.href = "/api/auth/signin";
+                window.location.href = "/pre/signin";
             }, 900);
         } catch (error) {
             showMessage("error", error.message || "Something went wrong");
