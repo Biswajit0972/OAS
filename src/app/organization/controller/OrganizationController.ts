@@ -3,7 +3,7 @@ import type {Request, Response} from "express";
 import ApiError from "../../../common/utils/ApiError.js";
 import ApiResponse from "../../../common/utils/ApiResponse.js";
 import {Organization} from "../../model/organization.schema.js";
-import type {IOrg} from "../types/type.js";
+import type {IOrg, IOrganizationFindType} from "../types/type.js";
 
 export default class OrganizationController {
     static async createOrganization(req: Request, res: Response) {
@@ -134,14 +134,10 @@ export default class OrganizationController {
         );
     }
 
-    static async getOrganizationById(req: Request, res: Response) {
+    static async getOrganizationByIdOrName(req: Request, res: Response) {
         const userId = req.user;
 
-        if (!userId) {
-            throw ApiError.Unauthorized("User is not authenticated");
-        }
-
-        const {id, name} = req.query as { id?: string, name?: string };
+        const {id, name} = res.locals.query as IOrganizationFindType;
 
         if (!id && !name) throw ApiError.BadRequest("No valid parameters provided in the request");
 
