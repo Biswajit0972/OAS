@@ -4,7 +4,7 @@ import type {CookieOptions, Request, Response} from "express";
 import ApiError from "../../../common/utils/ApiError.js";
 import ApiResponse from "../../../common/utils/ApiResponse.js";
 import bcrypt from 'bcrypt';
-import type {LoginInput} from "../types/types.js";
+import type {IForgotPassword, LoginInput} from "../types/types.js";
 import path from "node:path";
 import {generateAccessToken, generateRefreshToken} from "../../utils/verificaion.js";
 import readKeys from "../../../common/utils/cert.js";
@@ -198,11 +198,8 @@ export default class AuthController {
     }
 
     static async forgotPassword(req: Request, res: Response) {
-        const {email} = req.body;
+        const {email} = req.body as IForgotPassword;
 
-        if (!email) {
-            throw ApiError.BadRequest("Email is required");
-        }
 
         const user = await User.findOne({email});
 
