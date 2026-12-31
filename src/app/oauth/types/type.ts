@@ -34,6 +34,16 @@ export const bodySchema = z.object({
     client_secret: z.string().startsWith("secret_"),
 });
 
+export const tokenSchema = bodySchema.extend({
+    grant_type: z.literal("authorization_code"),
+    client_id: z.string().min(1),
+    code: z.string().min(1),
+    redirect_uri: z.url(),
+    code_verifier: z.string().regex(/^[A-Za-z0-9._~-]{43,128}$/),
+});
+
+export type IToken = z.infer<typeof tokenSchema>;
+
 export type IAuthBody = z.infer<typeof bodySchema>;
 
 export type IAuthQuery = z.infer<typeof authorizeQuerySchema>
