@@ -1,6 +1,6 @@
 import {Router} from "express";
 import Authenticate from "../../middleware/authenticate.js";
-import {LoginSchema, registerSchema} from "../../types/types.js";
+import {forgotPasswordShema, LoginSchema, registerSchema} from "../../types/types.js";
 import AuthController from "../../controllers/AuthController.js";
 import validate from "../../../utils/validate.js"
 
@@ -13,12 +13,13 @@ const validator = new Authenticate();
 //! api routes
 authRouter.post("/o/register", validate(registerSchema), AuthController.signup);
 authRouter.post("/o/login", validate(LoginSchema), AuthController.login);
-authRouter.post("/forgot-password", validator.validateMyUser().bind(validator), AuthController.forgotPassword);
+authRouter.post("/forgot-password", validate(forgotPasswordShema, "body"), AuthController.forgotPassword);
+authRouter.get("/.well-known/openid-configuration", AuthController.openidConfig);
+authRouter.get('/oauth2/v3/certs', AuthController.renderPublicKey)
+
 authRouter.patch("/users/:userId", validator.validateMyUser().bind(validator), AuthController.updateUserProfile);
 authRouter.delete("/users", validator.validateMyUser().bind(validator), AuthController.deleteUserAccount);
-authRouter.get("/.well-known/openid-configuration", AuthController.openidConfig);
 
-authRouter.get('/oauth2/v3/certs', AuthController.renderPublicKey)
 authRouter.get('/userinfo', validator.validateMyUser().bind(validator), AuthController.getUserInfo)
 // // private
 // authRouter.get("/token")
