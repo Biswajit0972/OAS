@@ -135,7 +135,7 @@ export default class AuthController {
     }
 
     static async deleteUserAccount(req: Request, res: Response) {
-        const userId = req.params.userId ?? req.body.userId;
+        const userId = req.user;
 
         if (!userId) {
             throw ApiError.BadRequest("User id is required");
