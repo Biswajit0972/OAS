@@ -29,3 +29,9 @@ export type LoginInput = z.infer<typeof LoginSchema>
 export const OAuthSchema = z.object({
   client_secret: z.string().trim().min(8).max(50),
 })
+
+export const forgotPasswordShema  = LoginSchema.omit({
+  password: true
+});
+
+export type IForgotPassword = z.infer<typeof forgotPasswordShema>;
