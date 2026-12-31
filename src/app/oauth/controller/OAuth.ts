@@ -127,17 +127,21 @@ export default class OAuth {
         const user = await User.findById(userId!);
 
         if (!user) {
-            throw ApiError.BadRequest("Unknown user");
+            throw ApiError.NotFound("Unknown user");
         }
 
-        const claims: JWTClaims = {
-            iss: `${process.env.ISSUER}`,
-            email: user.email,
-            email_verified: Boolean(user.isVerified),
-            exp: new Date().getTime() + 15 * 60 * 1000,
-            given_name: user.lastName ? user.lastName : '',
-            name: user.firstName,
+        const now = Math.floor(Date.now() / 1000);
+
+        const claims = {
+            iss: process.env.ISSUER!,
             sub: String(user._id),
+            email: user.email,
+            email_verified: user.isVerified!,
+            iat: now,
+            exp: now + 15 * 60, // 15 minutes
+            given_name: user.firstName,
+            name: user.firstName,
+            role: user.role
         }
 
         const accessToken = await generateAccessToken(claims);
