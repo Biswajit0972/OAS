@@ -3,7 +3,7 @@ import {Router} from "express";
 import Authenticate from "../auth/middleware/authenticate.js";
 import OrganizationController from "./controller/OrganizationController.js";
 import validate from "../utils/validate.js";
-import {OrganisationSchema} from "./types/type.js";
+import {OrganisationFindSchema, OrganisationSchema} from "./types/type.js";
 
 const organizationRouter:Router = Router();
 const validator = new Authenticate();
@@ -15,8 +15,9 @@ organizationRouter.get(
 );
 organizationRouter.get(
     "/org/find",
+    validate(OrganisationFindSchema, "query"),
     validator.validateMyUser().bind(validator),
-    OrganizationController.getOrganizationById
+    OrganizationController.getOrganizationByIdOrName
 );
 organizationRouter.post(
     "/org",
