@@ -20,6 +20,6 @@ const authCodeSchema = new Schema<IAuthCode>({
     expiresAt:     { type: Date, required: true },
 });
 
-authCodeSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+authCodeSchema.index({ expiresAt: 1, codeHash: 1 }, { expireAfterSeconds: 0 });
 
 export const AuthCode = model<IAuthCode>("AuthCode", authCodeSchema);
