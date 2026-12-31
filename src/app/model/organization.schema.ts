@@ -13,7 +13,6 @@ const organizationSchema = new Schema<IOrganization>(
             type: String,
             required: true,
             trim: true,
-            unique: true,
         },
         slug: {
             type: String,
