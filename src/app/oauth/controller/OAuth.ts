@@ -1,16 +1,18 @@
 import fs from "node:fs/promises";
+import crypto from "node:crypto";
 import path from "node:path";
 import type {Request, Response} from "express";
+import {Types} from "mongoose";
 
 import ApiError from "../../../common/utils/ApiError.js";
 import {Project} from "../../model/project.schema.js";
 import {User} from "../../model/users.Schema.js";
-import type {AuthorizationDecisionPayload} from "../types/type.js";
+import type { IAuthQuery} from "../types/type.js";
 import ApiResponse from "../../../common/utils/ApiResponse.js";
 import {Connection} from "../../model/connection.schema.js";
-import {Types} from "mongoose";
 import {generateAccessToken, generateRefreshToken} from "../../utils/verificaion.js";
-import type {JWTClaims} from "../../../common/utils/user-token.js";
+import type {JWTClaims} from "../../../common/utils/user-token.js"
+import {AuthCode} from "../../model/authCode.schema.js";
 
 type ConsentViewData = {
     clientName: string;
@@ -26,44 +28,36 @@ type ConsentViewData = {
 
 export default class OAuth {
     static async renderConsentPage(req: Request, res: Response) {
-        const clientId = String(req.query.client_id ?? "");
-        const redirectUri = String(req.query.redirect_uri ?? "");
-        const responseType = String(req.query.response_type ?? "code");
-        const scope = String(req.query.scope ?? "openid profile email")
-            .split(/\s+/)
-            .map((entry) => entry.trim())
-            .filter(Boolean);
-        const state = String(req.query.state ?? "");
+        const {client_id, redirect_uri, response_type, scope, state, code_challenge, code_challenge_method} = res.locals.query as IAuthQuery;
 
         const [project, user] = await Promise.all([
-            Project.findOne({clientId}).select("projectName description domain redirectUrl"),
+            Project.findOne({clientId:client_id}).select("projectName description domain redirectUrl"),
             User.findById(req.user).select("firstName lastName email")
         ]);
 
         if (!project) {
-            throw ApiError.BadRequest("Unknown client");
-        }
-
-        if (project.redirectUrl !== redirectUri) {
-            throw ApiError.BadRequest("Redirect URI does not match registered client");
+            throw ApiError.NotFound("client not registered!");
         }
 
         if (!user) {
-            throw ApiError.Unauthorized("User is not authenticated");
+            throw ApiError.NotFound("user not found");
         }
 
         const consentTemplate = await fs.readFile(path.resolve("public", "consent.html"), "utf8");
+
         const fullName = `${user.firstName} ${user.lastName}`.trim();
-        const consentData: ConsentViewData = {
+
+        const consentData = {
             clientName: project.projectName,
             clientDomain: project.domain || new URL(project.redirectUrl).host,
-            redirectUri,
-            responseType,
+            redirectUri: redirect_uri,
+            responseType: response_type,
             state,
             scope: scope.length ? scope : ["openid", "profile", "email"],
             email: user.email,
             fullName,
-            issuer: process.env.ISSUER || ""
+            issuer: process.env.ISSUER || "",
+            code_challenge, code_challenge_method
         };
 
         return res
@@ -78,13 +72,23 @@ export default class OAuth {
     }
 
     static async handleConsentDecision(req: Request, res: Response) {
-        const {client_id, redirect_uri, decision} = req.query as unknown as AuthorizationDecisionPayload;
+        const {redirect_uri, decision, state, code_challenge_method, scope, code_challenge, client_id} = res.locals.query as IAuthQuery;
 
         if (!decision) {
             throw ApiError.BadRequest("Unknown decision ID");
         }
 
-        if (decision === 'deny') return res.status(200).json(ApiResponse.OK('User denie authentication request !'));
+        const url = new URL(redirect_uri);
+        url.searchParams.set("state", state? state : "");
+        url.searchParams.set("code_challenge", code_challenge);
+        url.searchParams.set("code_challenge_method", code_challenge_method);
+        url.searchParams.set("scope", scope.join(" "));
+
+        if (decision === 'deny') {
+            url.searchParams.set("error", "access_denied");
+            url.searchParams.set("error_description", "The user denied the request");
+            return res.redirect(303, url.toString());
+        }
 
         const userId = req.user;
 
@@ -94,21 +98,27 @@ export default class OAuth {
             throw ApiError.BadRequest("Unknown user");
         }
 
-        user.verificationTokenExpiry = new Date(Date.now() + 60 * 1000);
+        const code = crypto.randomBytes(32).toBase64();
 
-        await user.save({validateBeforeSave: false});
-
-
-        const isUserRegisteredWithClient = await Connection.findOne({
-            userId: new Types.ObjectId(user._id),
-            projectId: new Types.ObjectId(req.pId!)
+        await AuthCode.create({
+            codeHash: crypto.createHash("sha256").update(code).digest("base64url"),
+            userId: user._id,
+            clientId: client_id,
+            redirectUri: redirect_uri,
+            scope,
+            codeChallenge: code_challenge,
+            expiresAt: new Date(Date.now() + 60_000),
         });
 
-        if (!isUserRegisteredWithClient) {
-            await Connection.create({userId: user._id, projectId: new Types.ObjectId(req.pId!)});
-        }
-        const uri = `${redirect_uri}?code=${userId}`
-        return res.redirect(uri)
+        await Connection.updateOne(
+            { userId: user._id, projectId: new  Types.ObjectId(req.pId)},
+            { $setOnInsert: { userId: user._id, projectId: new  Types.ObjectId(req.pId) } },
+            { upsert: true }
+        );
+
+        url.searchParams.set("code", code);
+
+        return res.redirect(303, url.toString());
     }
 
     static async generateToken(req: Request, res: Response) {
@@ -127,8 +137,9 @@ export default class OAuth {
             exp: new Date().getTime() + 15 * 60 * 1000,
             given_name: user.lastName ? user.lastName : '',
             name: user.firstName,
-            sub: String(user._id)
+            sub: String(user._id),
         }
+
         const accessToken = await generateAccessToken(claims);
 
         const refreshToken = await generateRefreshToken(claims);
