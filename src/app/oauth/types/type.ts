@@ -26,7 +26,14 @@ export const authorizeQuerySchema = z.object({
     state: z.string().optional(),
     code_challenge: z.string().regex(/^[A-Za-z0-9_-]{43}$/, "Invalid S256 code_challenge"),
     code_challenge_method: z.literal("S256"),
+    decision: z.enum(["approve", "deny"]).optional(),
+    code: z.string().optional(),
 });
 
+export const bodySchema = z.object({
+    client_secret: z.string().startsWith("secret_"),
+});
+
+export type IAuthBody = z.infer<typeof bodySchema>;
 
 export type IAuthQuery = z.infer<typeof authorizeQuerySchema>
