@@ -10,7 +10,7 @@ import {User} from "../../model/users.Schema.js";
 import type { IAuthQuery} from "../types/type.js";
 import ApiResponse from "../../../common/utils/ApiResponse.js";
 import {Connection} from "../../model/connection.schema.js";
-import {generateAccessToken, generateRefreshToken} from "../../utils/verificaion.js";
+import {generateToken} from "../../utils/verificaion.js";
 import type {JWTClaims} from "../../../common/utils/user-token.js"
 import {AuthCode} from "../../model/authCode.schema.js";
 
@@ -144,9 +144,9 @@ export default class OAuth {
             role: user.role
         }
 
-        const accessToken = await generateAccessToken(claims);
+        const accessToken = await generateToken(claims, req.pId, '15m');
 
-        const refreshToken = await generateRefreshToken(claims);
+        const refreshToken = await generateToken(claims, req.pId, '12h');
 
         return res.status(200).json(ApiResponse.OK("Token regenerated successfully.", {
             accessToken,
