@@ -10,6 +10,7 @@ export const registerSchema  = z.object({
 export const LoginSchema  = z.object({
   email: z.string().regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/).trim().toLowerCase(),
   password: z.string().min(8).max(20).regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/),
+  client_id:z.string().optional()
 });
 
 
