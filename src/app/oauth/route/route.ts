@@ -18,6 +18,6 @@ oAuthRouter.get('/auth/decision', validate(authorizeQuerySchema, "query"), valid
 // token Endpoint
 oAuthRouter.post('/token', validate(tokenSchema, "body"), validateTokenClient(),  validateUserShortCode(), OAuth.generateToken);
 // user_info
-oAuthRouter.get('/user_info', validate(authorizeQuerySchema, "query"),validate(bodySchema, "body"), validateClient(), validateUser.validateMyUser().bind(validateUser), OAuth.userInfo);
+oAuthRouter.get('/user_info',  validateUser.validateMyUser().bind(validateUser), OAuth.userInfo);
 
 export default oAuthRouter;
