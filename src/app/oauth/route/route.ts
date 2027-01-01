@@ -8,6 +8,9 @@ import ValidateUser, {ValidateUser2} from "../middleware/validateUser.js";
 import {validateTokenClient} from "../middleware/AuhthorizeClient.js";
 import {verifyCsrf} from "../middleware/verifyCsrf.js";
 
+import {publicCors} from "../../../common/utils/corsOptions.js";
+import {tokenLimiter} from "../../../common/utils/rateLimit.js";
+
 const oAuthRouter:Router = Router();
 const validateUser = new ValidateUser();
 const validateUser2 = new ValidateUser2();
@@ -18,8 +21,9 @@ oAuthRouter.get('/auth', validate(authorizeQuerySchema, "query"), validateClient
 oAuthRouter.post('/auth/decision', validate(authorizeQuerySchema, "body"),validateUser.validateMyUser().bind(validateUser), verifyCsrf, validateClient(), OAuth.handleConsentDecision);
 
 // token Endpoint
-oAuthRouter.post('/token', validate(tokenSchema, "body"), validateTokenClient(),  validateUserShortCode(), OAuth.generateToken);
+oAuthRouter.post('/token', tokenLimiter, validate(tokenSchema, "body"), validateTokenClient(),  validateUserShortCode(), OAuth.generateToken);
 // user_info
-oAuthRouter.get('/user_info',  validateUser2.validateMyUser().bind(validateUser), OAuth.userInfo);
+oAuthRouter.options('/user_info', publicCors);
+oAuthRouter.get('/user_info', publicCors, validateUser2.validateMyUser().bind(validateUser), OAuth.userInfo);
 
 export default oAuthRouter;

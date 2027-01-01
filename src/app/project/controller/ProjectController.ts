@@ -69,6 +69,22 @@ export default class ProjectController {
         );
     }
 
+    static async getProjects(req: Request, res: Response) {
+        const orgId = String(req.params.org);
+        const organization = /^[a-f0-9]{24}$/i.test(orgId)
+            && await Organization.exists({_id: orgId, owner: req.user!});
+
+        if (!organization) {
+            throw ApiError.NotFound("Organization not found");
+        }
+
+        const projects = await Project.find({organization: orgId})
+            .select("projectName description domain redirectUrl clientId createdAt")
+            .sort({createdAt: -1});
+
+        return res.status(200).json(ApiResponse.OK("Projects fetched", {projects}));
+    }
+
     private static generateCredential(prefix: "client" | "secret") {
         return `${prefix}_${crypto.randomBytes(32).toString("base64url")}`;
     }

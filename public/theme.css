@@ -70,3 +70,17 @@ button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:900px){.hero,.clone-panel,.layout{grid-template-columns:minmax(0,1fr)}.feature-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.quick-facts,.flow,.feature-grid,.summary-grid,.grid{grid-template-columns:1fr}.card,.popup{padding:22px}.actions{flex-direction:column-reverse}}
 @media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+
+/* console */
+.dash{background:radial-gradient(900px 380px at 80% -10%,#2547d026,transparent),var(--bg)}
+.dash .shell{width:min(1240px,100% - 32px)}
+.console{display:grid;grid-template-columns:290px minmax(0,1fr);gap:24px;align-items:start}
+.side,.console .workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.side h2{font-size:1rem}
+.console summary{cursor:pointer;padding:14px 18px;font-weight:600;color:var(--blue)}.console details form{padding:4px 18px 18px}
+.two{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}.wide{grid-column:1/-1}
+.projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:16px}
+.project-card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 10px 30px #14213d12}
+.project-card:focus-within{border-color:var(--blue)}.project-card p{margin:4px 0 0}
+.project-card code{min-width:0;flex:1 1 140px;padding:8px 10px;background:var(--bg);border-radius:8px}.project-card .copy-btn{min-height:36px;padding:0 12px}
+@media(max-width:800px){.console,.two{grid-template-columns:minmax(0,1fr)}}

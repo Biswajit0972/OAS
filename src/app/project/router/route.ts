@@ -16,6 +16,7 @@ pRouter.post(
     validateParams(),
     ProjectController.createProject
 )
+pRouter.get('/:org/projects', validator.validateMyUser().bind(validator), ProjectController.getProjects)
 // pRouter.patch(':org/updateProject/:id')
 // pRouter.delete(':org/deleteProject/:id')
 

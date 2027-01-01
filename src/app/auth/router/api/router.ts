@@ -4,6 +4,9 @@ import {forgotPasswordShema, LoginSchema, registerSchema} from "../../types/type
 import AuthController from "../../controllers/AuthController.js";
 import validate from "../../../utils/validate.js"
 
+import {publicCors} from "../../../../common/utils/corsOptions.js";
+import {forgotPasswordLimiter, loginLimiter, registerLimiter} from "../../../../common/utils/rateLimit.js";
+
 const authRouter: Router = Router();
 const validator = new Authenticate();
 
@@ -11,11 +14,11 @@ const validator = new Authenticate();
 
 
 //! api routes
-authRouter.post("/o/register", validate(registerSchema), AuthController.signup);
-authRouter.post("/o/login", validate(LoginSchema), AuthController.login);
-authRouter.post("/forgot-password", validate(forgotPasswordShema, "body"), AuthController.forgotPassword);
-authRouter.get("/.well-known/openid-configuration", AuthController.openidConfig);
-authRouter.get('/oauth2/v3/certs', AuthController.renderPublicKey)
+authRouter.post("/o/register", registerLimiter, validate(registerSchema), AuthController.signup);
+authRouter.post("/o/login", loginLimiter, validate(LoginSchema), AuthController.login);
+authRouter.post("/forgot-password", forgotPasswordLimiter, validate(forgotPasswordShema, "body"), AuthController.forgotPassword);
+authRouter.get("/.well-known/openid-configuration", publicCors, AuthController.openidConfig);
+authRouter.get('/oauth2/v3/certs', publicCors, AuthController.renderPublicKey)
 
 authRouter.patch("/users/:userId", validator.validateMyUser().bind(validator), AuthController.updateUserProfile);
 authRouter.delete("/users", validator.validateMyUser().bind(validator), AuthController.deleteUserAccount);

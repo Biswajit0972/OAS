@@ -7,13 +7,12 @@ import errorHandler from "./utils/errorHandler.js";
 import organizationRouter from "./organization/route.js";
 import pRouter from "./project/router/route.js";
 import oAuthRouter from "./oauth/route/route.js";
-import cors from  "cors";
 import authRouter from "./auth/router/api/router.js";
 import authPresentation from "./auth/router/presentation/router.js";
 export default function createApp(): Application {
     const app = express();
 
-    app.use(cors());
+    if (process.env.VERCEL) app.set("trust proxy", 1); // real client IP for rate limits
     app.use(express.json());
     app.use(urlencoded({extended: true, limit: '16kb'}));
     app.use(cookieParser());
