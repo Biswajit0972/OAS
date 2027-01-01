@@ -6,7 +6,7 @@ import ApiResponse from "../../../common/utils/ApiResponse.js";
 import bcrypt from 'bcrypt';
 import type {IForgotPassword, LoginInput} from "../types/types.js";
 import path from "node:path";
-import {generateAccessToken, generateRefreshToken} from "../../utils/verificaion.js";
+import {generateToken} from "../../utils/verificaion.js";
 import readKeys from "../../../common/utils/cert.js";
 import {User} from "../../model/users.Schema.js";
 
@@ -104,7 +104,7 @@ export default class AuthController {
 
         const now = Math.floor(Date.now() / 1000);
 
-        const accessToken = await generateAccessToken({
+        const accessToken = await generateToken({
             iss: process.env.ISSUER!,
             sub: String(user._id),
             email: user.email,
@@ -113,9 +113,9 @@ export default class AuthController {
             exp: now + 15 * 60, // 15 minutes
             given_name: user.firstName,
             name: user.firstName,
-        });
+        }, process.env.ISSUER!, "15m");
 
-        const refreshToken = await generateRefreshToken({
+        const refreshToken = await generateToken({
             iss: process.env.ISSUER!,
             sub: String(user._id),
             email: user.email,
@@ -124,7 +124,7 @@ export default class AuthController {
             exp: now + 30 * 24 * 60 * 60, // 15 minutes
             given_name: user.firstName,
             name: user.firstName,
-        });
+        },  process.env.ISSUER!, "12h");
 
         return res.status(200).cookie('accessToken', accessToken, authCookieOptions).cookie('refreshToken', refreshToken, authCookieOptions).json(
             ApiResponse.OK("Login successful", {
