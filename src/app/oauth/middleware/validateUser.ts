@@ -4,9 +4,6 @@ import ApiError from "../../../common/utils/ApiError.js";
 import * as jose from "jose";
 
 export default class ValidateUser extends Authenticate {
-    protected UnAuthorized(req: Request, res: Response): void {
-        throw ApiError.Unauthorized("user token is not valid either expire")
-    }
 
     protected async verify (token: string,publicKey: CryptoKey, req?: Request, res?: Response) {
         const {payload} = await jose.jwtVerify(token as string, publicKey, {
@@ -14,5 +11,11 @@ export default class ValidateUser extends Authenticate {
             audience: req?.pId ?? "",
         });
         return payload;
+    }
+}
+
+export class ValidateUser2 extends Authenticate {
+    protected UnAuthorized(req: Request, res: Response): void {
+        throw ApiError.Unauthorized("user token is not valid either expire")
     }
 }
