@@ -22,7 +22,7 @@ export default class Authenticate {
                 sub = payload.sub;
             } catch (err) {
                 const e = err as JOSEError;
-                console.log(e.code);
+                console.table([{code: e.code}, {cause:e.cause}])
                 return this.UnAuthorized(req, res);
             }
 
