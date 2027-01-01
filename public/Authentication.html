@@ -99,12 +99,15 @@
             togglePasswordBtn.textContent = isPassword ? "Hide" : "Show";
         });
 
+        let client;
+
         if (nextUrl) {
             const ancor = document.querySelector(".link");
             ancor.href =  `/pre/signup?next=${encodeURIComponent(nextUrl)}`;
-            console.log('encoded: ' + ancor.href)
-
+            const url = new URL(nextUrl, window.location.origin);
+            client = url.searchParams.get("client_id");
         }
+
 
         form.addEventListener("submit", async (event) => {
 
@@ -129,13 +132,17 @@
             submitBtn.innerHTML = '<span class="spinner"></span>Signing in...';
 
             try {
-                const response = await fetch("/api/auth/o/login", {
+                const response = await fetch(`/api/auth/o/login`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"
                     },
                     credentials: "include",
-                    body: JSON.stringify({
+                    body: JSON.stringify(client? {
+                        email,
+                        password,
+                        client_id: client,
+                    }: {
                         email,
                         password,
                     })
