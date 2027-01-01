@@ -17,6 +17,7 @@ export default function errorHandler(
     }
 
     if (error instanceof Error) {
+        console.log(error)
         return res.status(500).json({
             error: {
                 message: error.message,
