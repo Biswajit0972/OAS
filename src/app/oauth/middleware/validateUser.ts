@@ -1,9 +1,18 @@
 import type {Request, Response} from "express";
 import Authenticate from "../../auth/middleware/authenticate.js";
 import ApiError from "../../../common/utils/ApiError.js";
+import * as jose from "jose";
 
 export default class ValidateUser extends Authenticate {
     protected UnAuthorized(req: Request, res: Response): void {
         throw ApiError.Unauthorized("user token is not valid either expire")
+    }
+
+    protected async verify (token: string,publicKey: CryptoKey, req?: Request, res?: Response) {
+        const {payload} = await jose.jwtVerify(token as string, publicKey, {
+            issuer: process.env.ISSUER!,
+            audience: req?.pId ?? "",
+        });
+        return payload;
     }
 }
