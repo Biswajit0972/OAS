@@ -6,6 +6,7 @@ import validate from "../../utils/validate.js";
 import {authorizeQuerySchema, bodySchema, tokenSchema} from "../types/type.js";
 import ValidateUser from "../middleware/validateUser.js";
 import {validateTokenClient} from "../middleware/AuhthorizeClient.js";
+import {verifyCsrf} from "../middleware/verifyCsrf.js";
 
 const oAuthRouter:Router = Router();
 const validateUser = new ValidateUser();
@@ -13,7 +14,7 @@ const validateUser = new ValidateUser();
 // Authentication Route
 oAuthRouter.get('/auth', validate(authorizeQuerySchema, "query"), validateClient(), validateUser.validateMyUser().bind(validateUser), OAuth.renderConsentPage);
 
-oAuthRouter.get('/auth/decision', validate(authorizeQuerySchema, "query"), validateClient(), validateUser.validateMyUser().bind(validateUser), OAuth.handleConsentDecision);
+oAuthRouter.post('/auth/decision', validate(authorizeQuerySchema, "body"),validateUser.validateMyUser().bind(validateUser), verifyCsrf, validateClient(), OAuth.handleConsentDecision);
 
 // token Endpoint
 oAuthRouter.post('/token', validate(tokenSchema, "body"), validateTokenClient(),  validateUserShortCode(), OAuth.generateToken);

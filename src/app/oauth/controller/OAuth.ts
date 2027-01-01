@@ -7,31 +7,28 @@ import {Types} from "mongoose";
 import ApiError from "../../../common/utils/ApiError.js";
 import {Project} from "../../model/project.schema.js";
 import {User} from "../../model/users.Schema.js";
-import type { IAuthQuery} from "../types/type.js";
+import type {IAuthQuery} from "../types/type.js";
 import ApiResponse from "../../../common/utils/ApiResponse.js";
 import {Connection} from "../../model/connection.schema.js";
 import {generateToken} from "../../utils/verificaion.js";
-import type {JWTClaims} from "../../../common/utils/user-token.js"
 import {AuthCode} from "../../model/authCode.schema.js";
+import {createCsrfToken, isValidCsrfToken} from "../../../common/utils/csrf.js";
 
-type ConsentViewData = {
-    clientName: string;
-    clientDomain: string;
-    redirectUri: string;
-    responseType: string;
-    state: string;
-    scope: string[];
-    email: string;
-    fullName: string;
-    issuer: string;
-};
 
 export default class OAuth {
     static async renderConsentPage(req: Request, res: Response) {
-        const {client_id, redirect_uri, response_type, scope, state, code_challenge, code_challenge_method} = res.locals.query as IAuthQuery;
+        const {
+            client_id,
+            redirect_uri,
+            response_type,
+            scope,
+            state,
+            code_challenge,
+            code_challenge_method
+        } = res.locals.query as IAuthQuery;
 
         const [project, user] = await Promise.all([
-            Project.findOne({clientId:client_id}).select("projectName description domain redirectUrl"),
+            Project.findOne({clientId: client_id}).select("projectName description domain redirectUrl"),
             User.findById(req.user).select("firstName lastName email")
         ]);
 
@@ -46,6 +43,10 @@ export default class OAuth {
         const consentTemplate = await fs.readFile(path.resolve("public", "consent.html"), "utf8");
 
         const fullName = `${user.firstName} ${user.lastName}`.trim();
+        const existing = req.cookies?.csrfToken;
+        const csrfToken = existing && isValidCsrfToken(existing, req.user)
+            ? existing
+            : createCsrfToken(req.user);
 
         const consentData = {
             clientName: project.projectName,
@@ -57,10 +58,19 @@ export default class OAuth {
             email: user.email,
             fullName,
             issuer: process.env.ISSUER || "",
-            code_challenge, code_challenge_method
+            code_challenge, code_challenge_method,
+            csrfToken,
         };
 
+
         return res
+            .cookie("csrfToken", csrfToken, {
+                httpOnly: true,
+                sameSite: "strict",
+                secure: process.env.ISSUER?.startsWith("https://") ?? false,
+                path: "/api/o/oauth2/v1/auth",
+            })
+            .set("X-Frame-Options", "DENY")
             .status(200)
             .type("html")
             .send(
@@ -72,14 +82,22 @@ export default class OAuth {
     }
 
     static async handleConsentDecision(req: Request, res: Response) {
-        const {redirect_uri, decision, state, code_challenge_method, scope, code_challenge, client_id} = res.locals.query as IAuthQuery;
+        const {
+            redirect_uri,
+            decision,
+            state,
+            code_challenge_method,
+            scope,
+            code_challenge,
+            client_id
+        } = res.locals.query as IAuthQuery;
 
         if (!decision) {
             throw ApiError.BadRequest("Unknown decision ID");
         }
 
         const url = new URL(redirect_uri);
-        url.searchParams.set("state", state? state : "");
+        url.searchParams.set("state", state ? state : "");
         url.searchParams.set("code_challenge", code_challenge);
         url.searchParams.set("code_challenge_method", code_challenge_method);
         url.searchParams.set("scope", scope.join(" "));
@@ -111,9 +129,9 @@ export default class OAuth {
         });
 
         await Connection.updateOne(
-            { userId: user._id, projectId: new  Types.ObjectId(req.pId)},
-            { $setOnInsert: { userId: user._id, projectId: new  Types.ObjectId(req.pId) } },
-            { upsert: true }
+            {userId: user._id, projectId: new Types.ObjectId(req.pId)},
+            {$setOnInsert: {userId: user._id, projectId: new Types.ObjectId(req.pId)}},
+            {upsert: true}
         );
 
         url.searchParams.set("code", code);
