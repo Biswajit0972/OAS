@@ -18,7 +18,7 @@ export default class Authenticate {
             let sub = undefined;
 
             try {
-                const {payload} = await jose.jwtVerify(token as string, publicKey);
+                const payload = await this.verify(token, publicKey, req, res)
                 sub = payload.sub;
             } catch (err) {
                 const e = err as JOSEError;
@@ -66,5 +66,13 @@ export default class Authenticate {
         const nextPath = encodeURIComponent(req.originalUrl);
 
         return res.status(303).redirect(`/pre/signin?nextPath=${nextPath}`);
+    }
+
+    protected async verify (token: string,publicKey: CryptoKey, req?: Request, res?: Response) {
+        const {payload} = await jose.jwtVerify(token as string, publicKey, {
+            issuer: process.env.ISSUER!,
+            audience:  process.env.ISSUER!,
+        });
+        return payload;
     }
 }
