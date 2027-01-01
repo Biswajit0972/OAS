@@ -98,7 +98,7 @@ export default class OAuth {
             throw ApiError.BadRequest("Unknown user");
         }
 
-        const code = crypto.randomBytes(32).toBase64();
+        const code = crypto.randomBytes(32).toString("base64url");
 
         await AuthCode.create({
             codeHash: crypto.createHash("sha256").update(code).digest("base64url"),
