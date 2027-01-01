@@ -9,6 +9,8 @@ import path from "node:path";
 import {generateToken} from "../../utils/verificaion.js";
 import readKeys from "../../../common/utils/cert.js";
 import {User} from "../../model/users.Schema.js";
+import {Project} from "../../model/project.schema.js";
+import {Types} from "mongoose";
 
 const authCookieOptions: CookieOptions = {
     httpOnly: true,
@@ -84,7 +86,7 @@ export default class AuthController {
     }
 
     static async login(req: Request, res: Response) {
-        const {email, password} = req.body as LoginInput;
+        const {email, password,client_id} = req.body as LoginInput;
 
         const user = await User.findOne({email});
 
@@ -103,6 +105,11 @@ export default class AuthController {
         }
 
         const now = Math.floor(Date.now() / 1000);
+        let isClient;
+
+        if (client_id) {
+            isClient = await Project.findOne({clientId: client_id});
+        }
 
         const accessToken = await generateToken({
             iss: process.env.ISSUER!,
@@ -113,7 +120,7 @@ export default class AuthController {
             exp: now + 15 * 60, // 15 minutes
             given_name: user.firstName,
             name: user.firstName,
-        }, process.env.ISSUER!, "15m");
+        }, isClient? isClient._id.toString(): process.env.ISSUER!, "15m");
 
         const refreshToken = await generateToken({
             iss: process.env.ISSUER!,
@@ -124,7 +131,7 @@ export default class AuthController {
             exp: now + 30 * 24 * 60 * 60, // 15 minutes
             given_name: user.firstName,
             name: user.firstName,
-        },  process.env.ISSUER!, "12h");
+        }, isClient? isClient._id.toString(): process.env.ISSUER!, "12h");
 
         return res.status(200).cookie('accessToken', accessToken, authCookieOptions).cookie('refreshToken', refreshToken, authCookieOptions).json(
             ApiResponse.OK("Login successful", {
