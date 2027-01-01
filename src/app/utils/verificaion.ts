@@ -4,7 +4,7 @@ import type {JWTClaims} from "../../common/utils/user-token.js";
 import readKeys from "../../common/utils/cert.js";
 
 export async function generateToken(payload: JWTClaims, aud: string, exp: '15m' | '12h' | string) {
-    const {privateKey, publicKey} = await readKeys();
+    const {privateKey} = await readKeys();
 
     const jwt = await new jose.SignJWT(payload)
         .setProtectedHeader({alg: 'RS256'})
