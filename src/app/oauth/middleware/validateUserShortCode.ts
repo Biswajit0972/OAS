@@ -21,7 +21,7 @@ export default function validateUserShortCode() {
             record.expiresAt.getTime() < Date.now() ||
             record.clientId !== client_id ||
             record.redirectUri !== redirect_uri ||
-            record.codeChallenge !== code_verifier
+            record.codeChallenge !== sha256(code_verifier)
         ) {
             throw ApiError.BadRequest("invalid_grant", []);
         }
