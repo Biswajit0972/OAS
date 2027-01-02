@@ -7,6 +7,7 @@ export interface IAuthCode {
     redirectUri: string;
     scope: string[];
     codeChallenge: string;
+    nonce?: string | undefined;
     expiresAt: Date;
 }
 
@@ -17,6 +18,7 @@ const authCodeSchema = new Schema<IAuthCode>({
     redirectUri:   { type: String, required: true },
     scope:         { type: [String], required: true },
     codeChallenge: { type: String, required: true },
+    nonce:         { type: String },
     expiresAt:     { type: Date, required: true },
 });
 

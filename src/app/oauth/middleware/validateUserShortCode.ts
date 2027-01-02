@@ -28,6 +28,7 @@ export default function validateUserShortCode() {
 
         req.user = record.userId.toString();
         res.locals.scope = record.scope;
+        res.locals.nonce = record.nonce;
         next();
     }
 }

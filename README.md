@@ -118,7 +118,7 @@ const response = await fetch("https://YOUR-DOMAIN/api/o/oauth2/v1/token", {
         code_verifier: codeVerifier,
     }),
 });
-const {data} = await response.json(); // data.accessToken, data.refreshToken
+const {access_token, id_token} = await response.json();
 ```
 
 **5. Fetch** the profile with `Authorization: Bearer <accessToken>` from `/api/o/oauth2/v1/user_info`.
@@ -134,5 +134,5 @@ const {data} = await response.json(); // data.accessToken, data.refreshToken
 
 ## Known issues
 
-- No `id_token`, refresh endpoint or password reset.
+- No refresh endpoint or password reset.
 - Discovery and JWKS responses are not in the standard format.

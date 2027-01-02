@@ -24,10 +24,12 @@ export const authorizeQuerySchema = z.object({
             "Invalid scope"
         ),
     state: z.string().optional(),
+    nonce: z.string().optional(),
     code_challenge: z.string().regex(/^[A-Za-z0-9_-]{43}$/, "Invalid S256 code_challenge"),
     code_challenge_method: z.literal("S256"),
     decision: z.enum(["approve", "deny"]).optional(),
     code: z.string().optional(),
+    csrf_token: z.string().optional(), // keep it: zod strips unknown keys
 });
 
 export const bodySchema = z.object({

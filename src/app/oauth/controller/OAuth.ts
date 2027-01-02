@@ -24,7 +24,8 @@ export default class OAuth {
             scope,
             state,
             code_challenge,
-            code_challenge_method
+            code_challenge_method,
+            nonce
         } = res.locals.query as IAuthQuery;
 
         const [project, user] = await Promise.all([
@@ -60,6 +61,7 @@ export default class OAuth {
             issuer: process.env.ISSUER || "",
             code_challenge, code_challenge_method,
             csrfToken,
+            nonce,
         };
 
 
@@ -89,7 +91,8 @@ export default class OAuth {
             code_challenge_method,
             scope,
             code_challenge,
-            client_id
+            client_id,
+            nonce
         } = res.locals.query as IAuthQuery;
 
         if (!decision) {
@@ -125,6 +128,7 @@ export default class OAuth {
             redirectUri: redirect_uri,
             scope,
             codeChallenge: code_challenge,
+            nonce,
             expiresAt: new Date(Date.now() + 60_000),
         });
 
@@ -166,10 +170,20 @@ export default class OAuth {
 
         const refreshToken = await generateToken(claims, req.pId, '12h');
 
-        return res.status(200).json(ApiResponse.OK("Token regenerated successfully.", {
-            accessToken,
-            refreshToken
-        }));
+        const {client_id} = req.body;
+        const nonce = res.locals.nonce as string | undefined;
+        const idToken = await generateToken({...claims, ...(nonce ? {nonce} : {})}, client_id, '15m');
+
+        // Standard OAuth/OIDC fields at the top level; `data` stays for existing clients.
+        // No top-level refresh_token: there is no refresh grant yet.
+        return res.set("Cache-Control", "no-store").status(200).json({
+            access_token: accessToken,
+            token_type: "Bearer",
+            expires_in: 15 * 60,
+            id_token: idToken,
+            scope: (res.locals.scope as string[]).join(" "),
+            ...ApiResponse.OK("Token regenerated successfully.", {accessToken, refreshToken}),
+        });
     }
 
     static async userInfo(req: Request, res: Response) {
@@ -179,6 +193,14 @@ export default class OAuth {
 
         const user = await User.findById(userId).select("firstName lastName role isVerified email");
 
-        return res.status(200).json(ApiResponse.OK("user information fetched!", user));
+        return res.status(200).json({
+            sub: String(user!._id),
+            email: user!.email,
+            email_verified: user!.isVerified,
+            name: `${user!.firstName} ${user!.lastName}`,
+            given_name: user!.firstName,
+            family_name: user!.lastName,
+            ...ApiResponse.OK("user information fetched!", user),
+        });
     }
 }

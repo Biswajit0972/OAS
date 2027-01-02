@@ -9,6 +9,8 @@ import pRouter from "./project/router/route.js";
 import oAuthRouter from "./oauth/route/route.js";
 import authRouter from "./auth/router/api/router.js";
 import authPresentation from "./auth/router/presentation/router.js";
+import AuthController from "./auth/controllers/AuthController.js";
+import {publicCors} from "../common/utils/corsOptions.js";
 export default function createApp(): Application {
     const app = express();
 
@@ -27,6 +29,8 @@ export default function createApp(): Application {
     });
 
     app.get('/healthCheck', health)
+
+    app.get('/.well-known/openid-configuration', publicCors, AuthController.openidConfig);
 
     app.use('/pre', authPresentation);
     app.use('/api/auth', authRouter);

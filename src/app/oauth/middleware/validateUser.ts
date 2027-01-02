@@ -15,6 +15,12 @@ export default class ValidateUser extends Authenticate {
 }
 
 export class ValidateUser2 extends Authenticate {
+    // OAuth access tokens use the project id as audience, so don't require aud = ISSUER
+    protected async verify(token: string, publicKey: CryptoKey) {
+        const {payload} = await jose.jwtVerify(token, publicKey, {issuer: process.env.ISSUER!});
+        return payload;
+    }
+
     protected UnAuthorized(req: Request, res: Response): void {
         throw ApiError.Unauthorized("user token is not valid either expire")
     }

@@ -12,7 +12,7 @@ function readPem(envName: string, fileName: string): string {
 
     // local fallback
     return readFileSync(
-        path.join(__dirname, '..', '..', '..', 'cert', fileName),
+        path.join(import.meta.dirname, '..', '..', '..', 'cert', fileName),
         'utf-8'
     )
 }

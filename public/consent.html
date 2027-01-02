@@ -18,13 +18,17 @@
             <strong id="clientSummary">Client App</strong>
         </div>
 
-        <form class="form">
+        <form class="form" method="post" action="/api/o/oauth2/v1/auth/decision">
             <input type="hidden" name="client_id" id="clientIdInput" />
             <input type="hidden" name="redirect_uri" id="redirectUriInput" />
             <input type="hidden" name="response_type" id="responseTypeInput" />
             <input type="hidden" name="scope" id="scopeInput" />
             <input type="hidden" name="state" id="stateInput" />
+            <input type="hidden" name="nonce" id="nonceInput" />
             <input type="hidden" name="decision" id="decisionInput" value="approve" />
+            <input type="hidden" name="code_challenge" id="codeChallengeInput" />
+            <input type="hidden" name="code_challenge_method" id="codeChallengeMethodInput" />
+            <input type="hidden" name="csrf_token" id="csrfTokenInput" />
 
             <div class="actions">
                 <button type="submit" class="btn btn-cancel" data-decision="deny">Cancel</button>
@@ -60,20 +64,10 @@
         });
     });
 
-    const form = document.querySelector(".form");
-    form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-
-        const formData = new FormData(event.target);
-
-        window.location.href = `/api/o/oauth2/v1/auth/decision` +
-            `?client_id=${encodeURIComponent(formData.get('client_id'))}` +
-            `&redirect_uri=${encodeURIComponent(formData.get('redirect_uri'))}` +
-            `&response_type=${encodeURIComponent(formData.get('response_type'))}` +
-            `&scope=${encodeURIComponent(formData.get('scope'))}` +
-            `&state=${encodeURIComponent(formData.get('state'))}` +
-            `&decision=${encodeURIComponent(formData.get('decision'))}&code_challenge=${encodeURIComponent(consentData.code_challenge)}&code_challenge_method=${consentData.code_challenge_method}`;
-    });
+    document.getElementById("codeChallengeInput").value = consentData.code_challenge;
+    document.getElementById("codeChallengeMethodInput").value = consentData.code_challenge_method;
+    document.getElementById("csrfTokenInput").value = consentData.csrfToken;
+    document.getElementById("nonceInput").value = consentData.nonce || "";
 
 </script>
 </body>

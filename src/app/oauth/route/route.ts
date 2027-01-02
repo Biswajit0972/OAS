@@ -18,7 +18,10 @@ const validateUser2 = new ValidateUser2();
 // Authentication Route
 oAuthRouter.get('/auth', validate(authorizeQuerySchema, "query"), validateClient(), validateUser.validateMyUser().bind(validateUser), OAuth.renderConsentPage);
 
-oAuthRouter.post('/auth/decision', validate(authorizeQuerySchema, "body"),validateUser.validateMyUser().bind(validateUser), verifyCsrf, validateClient(), OAuth.handleConsentDecision);
+oAuthRouter.post('/auth/decision', validate(authorizeQuerySchema, "body"), (req, res, next) => {
+    res.locals.query = req.body; // validateClient and the controller read res.locals.query
+    next();
+}, validateClient(), validateUser.validateMyUser().bind(validateUser), verifyCsrf, OAuth.handleConsentDecision);
 
 // token Endpoint
 oAuthRouter.post('/token', tokenLimiter, validate(tokenSchema, "body"), validateTokenClient(),  validateUserShortCode(), OAuth.generateToken);

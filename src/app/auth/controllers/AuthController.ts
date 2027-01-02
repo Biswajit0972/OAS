@@ -23,10 +23,9 @@ export default class AuthController {
     static openidConfig(req: Request, res: Response) {
         const issuer = process.env.ISSUER!;
 
-        return res.status(200).json(
-            ApiResponse.OK("OpenID configuration fetched successfully", {
+        const config = {
                 issuer,
-                authorization_endpoint: `${issuer}/api/auth/`,
+                authorization_endpoint: `${issuer}/api/o/oauth2/v1/auth`,
                 token_endpoint: `${issuer}/api/o/oauth2/v1/token`,
                 userinfo_endpoint: `${issuer}/api/o/oauth2/v1/user_info`,
                 jwks_uri: `${issuer}/api/auth/oauth2/v3/certs`,
@@ -45,9 +44,15 @@ export default class AuthController {
                     "email_verified",
                     "name",
                     "given_name"
-                ]
-            })
-        );
+                ],
+                grant_types_supported: ["authorization_code"],
+                code_challenge_methods_supported: ["S256"]
+        };
+
+        return res.status(200).json({
+            ...config,
+            ...ApiResponse.OK("OpenID configuration fetched successfully", config),
+        });
     }
 
     static async signup(
@@ -133,7 +138,7 @@ export default class AuthController {
             name: user.firstName,
         }, isClient? isClient._id.toString(): process.env.ISSUER!, "12h");
 
-        return res.status(200).cookie('accessToken', accessToken, authCookieOptions).cookie('refreshToken', refreshToken, authCookieOptions).json(
+        return res.status(200).cookie('accessToken', accessToken, {...authCookieOptions, maxAge: 15 * 60 * 1000}).cookie('refreshToken', refreshToken, {...authCookieOptions, maxAge: 12 * 60 * 60 * 1000}).json(
             ApiResponse.OK("Login successful", {
                 accessToken,
                 refreshToken
@@ -248,7 +253,8 @@ export default class AuthController {
     static async renderPublicKey(req: Request, res: Response) {
         const {publicKey} = await readKeys();
         const publicJwk = await jose.exportJWK(publicKey);
-        return res.status(200).json(ApiResponse.OK("my-server-key", [publicJwk]))
+        const key = {...publicJwk, alg: "RS256", use: "sig"};
+        return res.status(200).json({keys: [key], ...ApiResponse.OK("my-server-key", [key])})
     }
 }
 
